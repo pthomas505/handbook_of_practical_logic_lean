@@ -793,7 +793,7 @@ theorem simplify_aux_iff_true_right
 -------------------------------------------------------------------------------
 
 
-theorem _example.extracted_2
+theorem not_is_proper_subformula_true_simplify_aux_not
   (P : Formula_)
   (h1 : is_subformula true_ P → true_ = P)
   (h2 : is_subformula true_ (simplify_aux P.not_)) :
@@ -817,7 +817,7 @@ theorem _example.extracted_2
 
 
 -- `true_` is not a proper subformula of `simplify F`.
-example
+theorem not_is_proper_subformula_true_simplify
   (F : Formula_)
   (h1 : is_subformula true_ (simplify F)) :
   true_ = simplify F :=
@@ -837,7 +837,7 @@ example
     case not_ phi ih =>
       simp only [simplify]
       simp only [simplify] at h1
-      apply _example.extracted_2 (simplify phi) ih h1
+      apply not_is_proper_subformula_true_simplify_aux_not (simplify phi) ih h1
     case and_ phi psi phi_ih psi_ih =>
       unfold simplify at h1
       unfold simplify
