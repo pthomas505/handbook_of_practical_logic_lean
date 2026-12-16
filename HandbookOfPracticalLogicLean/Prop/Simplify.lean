@@ -1,5 +1,6 @@
 import HandbookOfPracticalLogicLean.Prop.Semantics
 import HandbookOfPracticalLogicLean.Prop.Syntax.Size
+import HandbookOfPracticalLogicLean.Prop.Syntax.SubFormula
 
 import Mathlib.Tactic
 
@@ -54,6 +55,19 @@ def simplify :
 
 
 #eval simplify (Formula_| (((P -> Q) -> T.) \/ ~ F.))
+
+
+-------------------------------------------------------------------------------
+
+
+#eval simplify (iff_ false_ false_)
+
+-- false_ can be a proper subformula
+example :
+  simplify (iff_ false_ false_) = not_ false_ :=
+  by
+    simp only [simplify]
+    simp only [simplify_aux]
 
 
 -------------------------------------------------------------------------------
@@ -257,6 +271,39 @@ theorem simplify_aux_and_cases
       tauto
 
 
+theorem simplify_aux_and_false_left
+  (Q : Formula_) :
+  simplify_aux (and_ false_ Q) = false_ :=
+  by
+  cases Q
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_and_false_right
+  (P : Formula_) :
+  simplify_aux (and_ P false_) = false_ :=
+  by
+  cases P
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_and_true_left
+  (Q : Formula_) :
+  simplify_aux (and_ true_ Q) = Q :=
+  by
+  cases Q
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_and_true_right
+  (P : Formula_) :
+  simplify_aux (and_ P true_) = P :=
+  by
+  cases P
+  all_goals
+    simp only [simplify_aux]
+
+
 -------------------------------------------------------------------------------
 
 
@@ -377,6 +424,39 @@ theorem simplify_aux_or_cases
     all_goals
       simp only [simplify_aux]
       tauto
+
+
+theorem simplify_aux_or_false_left
+  (Q : Formula_) :
+  simplify_aux (or_ false_ Q) = Q :=
+  by
+  cases Q
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_or_false_right
+  (P : Formula_) :
+  simplify_aux (or_ P false_) = P :=
+  by
+  cases P
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_or_true_left
+  (Q : Formula_) :
+  simplify_aux (or_ true_ Q) = true_ :=
+  by
+  cases Q
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_or_true_right
+  (P : Formula_) :
+  simplify_aux (or_ P true_) = true_ :=
+  by
+  cases P
+  all_goals
+    simp only [simplify_aux]
 
 
 -------------------------------------------------------------------------------
@@ -504,6 +584,42 @@ theorem simplify_aux_imp_cases
     all_goals
       simp only [simplify_aux]
       tauto
+
+
+theorem simplify_aux_imp_false_left
+  (Q : Formula_) :
+  simplify_aux (imp_ false_ Q) = true_ :=
+  by
+  cases Q
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_imp_false_right
+  (P : Formula_) :
+  simplify_aux (imp_ P false_) = false_ ∨
+  simplify_aux (imp_ P false_) = true_ ∨
+  simplify_aux (imp_ P false_) = not_ P :=
+  by
+  cases P
+  all_goals
+    simp only [simplify_aux]
+    tauto
+
+theorem simplify_aux_imp_true_left
+  (Q : Formula_) :
+  simplify_aux (imp_ true_ Q) = Q :=
+  by
+  cases Q
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_imp_true_right
+  (P : Formula_) :
+  simplify_aux (imp_ P true_) = true_ :=
+  by
+  cases P
+  all_goals
+    simp only [simplify_aux]
 
 
 -------------------------------------------------------------------------------
@@ -635,6 +751,488 @@ theorem simplify_aux_iff_cases
     all_goals
       simp only [simplify_aux]
       tauto
+
+
+theorem simplify_aux_iff_false_left
+  (Q : Formula_) :
+  simplify_aux (iff_ false_ Q) = false_ ∨
+  simplify_aux (iff_ false_ Q) = not_ Q :=
+  by
+  cases Q
+  all_goals
+    simp only [simplify_aux]
+    tauto
+
+theorem simplify_aux_iff_false_right
+  (P : Formula_) :
+  simplify_aux (iff_ P false_) = false_ ∨
+  simplify_aux (iff_ P false_) = not_ P :=
+  by
+  cases P
+  all_goals
+    simp only [simplify_aux]
+    tauto
+
+theorem simplify_aux_iff_true_left
+  (Q : Formula_) :
+  simplify_aux (iff_ true_ Q) = Q :=
+  by
+  cases Q
+  all_goals
+    simp only [simplify_aux]
+
+theorem simplify_aux_iff_true_right
+  (P : Formula_) :
+  simplify_aux (iff_ P true_) = P :=
+  by
+  cases P
+  all_goals
+    simp only [simplify_aux]
+
+
+-------------------------------------------------------------------------------
+
+
+theorem _example.extracted_2
+  (P : Formula_)
+  (h1 : is_subformula true_ P → true_ = P)
+  (h2 : is_subformula true_ (simplify_aux P.not_)) :
+  true_ = simplify_aux P.not_ :=
+  by
+    cases P
+    case false_ =>
+      simp only [simplify_aux]
+    case true_ =>
+      simp only [simplify_aux] at h2
+      unfold is_subformula at h2
+      contradiction
+    case not_ P =>
+      simp only [simplify_aux] at h2
+      unfold is_subformula at h1
+      tauto
+    all_goals
+      simp only [simplify_aux] at h2
+      unfold is_subformula at h2
+      tauto
+
+
+-- `true_` is not a proper subformula of `simplify F`.
+example
+  (F : Formula_)
+  (h1 : is_subformula true_ (simplify F)) :
+  true_ = simplify F :=
+  by
+    induction F
+    case false_ =>
+      unfold simplify at h1
+      unfold is_subformula at h1
+      contradiction
+    case true_ =>
+      unfold simplify
+      apply Eq.refl
+    case var_ X =>
+      unfold simplify at h1
+      unfold is_subformula at h1
+      contradiction
+    case not_ phi ih =>
+      simp only [simplify]
+      simp only [simplify] at h1
+      apply _example.extracted_2 (simplify phi) ih h1
+    case and_ phi psi phi_ih psi_ih =>
+      unfold simplify at h1
+      unfold simplify
+      set P := (simplify phi)
+      set Q := (simplify psi)
+
+      obtain s1 := simplify_aux_and_cases P Q
+      cases s1
+      case inl s1 =>
+        rewrite [s1] at h1
+        rewrite [s1]
+        apply phi_ih
+        assumption
+      case inr s1 =>
+        cases s1
+        case inl s1 =>
+          rewrite [s1] at h1
+          rewrite [s1]
+          apply psi_ih
+          assumption
+        case inr s1 =>
+          rewrite [s1] at h1
+          simp only [is_subformula] at h1
+          cases h1
+          case inl h1 =>
+            contradiction
+          case inr h1 =>
+            cases h1
+            case inl h1 =>
+              specialize phi_ih h1
+              rewrite [← phi_ih] at s1
+              obtain s2 := simplify_aux_and_true_left Q
+              rewrite [s2] at s1
+              rewrite [s1] at psi_ih
+              simp only [is_subformula] at psi_ih
+              tauto
+            case inr h1 =>
+              specialize psi_ih h1
+              rewrite [← psi_ih] at s1
+              obtain s2 := simplify_aux_and_true_right P
+              rewrite [s2] at s1
+              rewrite [s1] at phi_ih
+              simp only [is_subformula] at phi_ih
+              tauto
+    case or_ phi psi phi_ih psi_ih =>
+      unfold simplify at h1
+      unfold simplify
+      set P := (simplify phi)
+      set Q := (simplify psi)
+
+      obtain s1 := simplify_aux_or_cases P Q
+
+      cases s1
+      case inl s1 =>
+        rewrite [s1] at h1
+        specialize phi_ih h1
+        rewrite [← phi_ih]
+        obtain s2 := simplify_aux_or_true_left Q
+        rewrite [s2]
+        apply Eq.refl
+      case inr s1 =>
+        cases s1
+        case inl s1 =>
+          rewrite [s1] at h1
+          specialize psi_ih h1
+          rewrite [← psi_ih]
+          obtain s2 := simplify_aux_or_true_right P
+          rewrite [s2]
+          apply Eq.refl
+        case inr s1 =>
+          rewrite [s1] at h1
+          simp only [is_subformula] at h1
+          cases h1
+          case inl h1 =>
+            contradiction
+          case inr h1 =>
+            cases h1
+            case inl h1 =>
+              specialize phi_ih h1
+              rewrite [← phi_ih]
+              obtain s2 := simplify_aux_or_true_left Q
+              rewrite [s2]
+              apply Eq.refl
+            case inr h1 =>
+              specialize psi_ih h1
+              rewrite [← psi_ih]
+              obtain s2 := simplify_aux_or_true_right P
+              rewrite [s2]
+              apply Eq.refl
+    case imp_ phi psi phi_ih psi_ih =>
+      unfold simplify at h1
+      unfold simplify
+      set P := (simplify phi)
+      set Q := (simplify psi)
+
+      obtain s1 := simplify_aux_imp_cases P Q
+
+      cases s1
+      case inl s1 =>
+        rewrite [s1]
+        apply Eq.refl
+      case inr s1 =>
+        cases s1
+        case inl s1 =>
+          rewrite [s1] at h1
+          rewrite [s1]
+          apply psi_ih
+          assumption
+        case inr s1 =>
+          cases s1
+          case inl s1 =>
+            rewrite [s1] at h1
+            unfold is_subformula at h1
+            cases h1
+            case inl h1 =>
+              contradiction
+            case inr h1 =>
+              specialize phi_ih h1
+              obtain s2 := simplify_aux_imp_true_left Q
+              rewrite [phi_ih] at s2
+              rewrite [s2] at s1
+              rewrite [s1] at psi_ih
+              simp only [is_subformula] at psi_ih
+              tauto
+          case inr s1 =>
+            rewrite [s1] at h1
+            unfold is_subformula at h1
+            cases h1
+            case inl h1 =>
+              contradiction
+            case inr h1 =>
+              cases h1
+              case inl h1 =>
+                specialize phi_ih h1
+                obtain s2 := simplify_aux_imp_true_left Q
+                rewrite [phi_ih] at s2
+                rewrite [s2] at s1
+                rewrite [s1] at psi_ih
+                simp only [is_subformula] at psi_ih
+                tauto
+              case inr h1 =>
+                specialize psi_ih h1
+                rewrite [← psi_ih] at s1
+                obtain s2 := simplify_aux_imp_true_right P
+                rewrite [s2] at s1
+                contradiction
+    case iff_ phi psi phi_ih psi_ih =>
+      unfold simplify at h1
+      unfold simplify
+      set P := (simplify phi)
+      set Q := (simplify psi)
+
+      obtain s1 := simplify_aux_iff_cases P Q
+      cases s1
+      case inl s1 =>
+        rewrite [s1] at h1
+        rewrite [s1]
+        specialize phi_ih h1
+        assumption
+      case inr s1 =>
+        cases s1
+        case inl s1 =>
+          rewrite [s1] at h1
+          rewrite [s1]
+          specialize psi_ih h1
+          assumption
+        case inr s1 =>
+          cases s1
+          case inl s1 =>
+            rewrite [s1] at h1
+            unfold is_subformula at h1
+            cases h1
+            case inl h1 =>
+              contradiction
+            case inr h1 =>
+              specialize phi_ih h1
+              rewrite [← phi_ih] at s1
+              obtain s2 := simplify_aux_iff_true_left Q
+              rewrite [s2] at s1
+              rewrite [s1] at psi_ih
+              unfold is_subformula at psi_ih
+              tauto
+          case inr s1 =>
+            cases s1
+            case inl s1 =>
+              rewrite [s1] at h1
+              unfold is_subformula at h1
+              cases h1
+              case inl h1 =>
+                contradiction
+              case inr h1 =>
+                specialize psi_ih h1
+                rewrite [← psi_ih] at s1
+                obtain s2 := simplify_aux_iff_true_right P
+                rewrite [s2] at s1
+                rewrite [s1] at phi_ih
+                simp only [is_subformula] at phi_ih
+                tauto
+            case inr s1 =>
+              rewrite [s1] at h1
+              unfold is_subformula at h1
+              cases h1
+              case inl h1 =>
+                contradiction
+              case inr h1 =>
+                cases h1
+                case inl h1 =>
+                  specialize phi_ih h1
+                  rewrite [← phi_ih] at s1
+                  obtain s2 := simplify_aux_iff_true_left Q
+                  rewrite [s2] at s1
+                  rewrite [s1] at psi_ih
+                  simp only [is_subformula] at psi_ih
+                  tauto
+                case inr h1 =>
+                  specialize psi_ih h1
+                  rewrite [← psi_ih] at s1
+                  obtain s2 := simplify_aux_iff_true_right P
+                  rewrite [s2] at s1
+                  rewrite [s1] at phi_ih
+                  simp only [is_subformula] at phi_ih
+                  tauto
+
+
+theorem is_subformula_false_simplify_aux
+  (F : Formula_)
+  (h1 : is_subformula false_ (simplify_aux F)) :
+  is_subformula false_ F ∨ is_subformula true_ F :=
+  by
+  cases F
+  case false_ =>
+    left
+    unfold is_subformula
+    apply Eq.refl
+  case true_ =>
+    right
+    unfold is_subformula
+    apply Eq.refl
+  case var_ X =>
+    simp only [simplify_aux] at h1
+    unfold is_subformula at h1
+    contradiction
+  case not_ phi =>
+    cases phi
+    case false_ =>
+      simp only [simplify_aux] at h1
+      unfold is_subformula at h1
+      contradiction
+    case true_ =>
+      right
+      simp only [is_subformula]
+      right
+      exact True.intro
+    case not_ phi =>
+      simp only [simplify_aux] at h1
+      left
+      simp only [is_subformula]
+      right
+      right
+      assumption
+    all_goals
+      left
+      simp only [simplify_aux] at h1
+      assumption
+  case and_ phi psi =>
+    obtain s1 := simplify_aux_and_cases phi psi
+    cases s1
+    case inl s1 =>
+      rewrite [s1] at h1
+      left
+      unfold is_subformula
+      right
+      left
+      assumption
+    case inr s1 =>
+      cases s1
+      case inl s1 =>
+        rewrite [s1] at h1
+        left
+        unfold is_subformula
+        right
+        right
+        assumption
+      case inr s1 =>
+        rewrite [s1] at h1
+        left
+        assumption
+  case or_ phi psi =>
+    obtain s1 := simplify_aux_or_cases phi psi
+    cases s1
+    case inl s1 =>
+      rewrite [s1] at h1
+      left
+      unfold is_subformula
+      right
+      left
+      assumption
+    case inr s1 =>
+      cases s1
+      case inl s1 =>
+        rewrite [s1] at h1
+        left
+        unfold is_subformula
+        right
+        right
+        assumption
+      case inr s1 =>
+        rewrite [s1] at h1
+        left
+        assumption
+  case imp_ phi psi =>
+    obtain s1 := simplify_aux_imp_cases phi psi
+    cases s1
+    case inl s1 =>
+      rewrite [s1] at h1
+      unfold is_subformula at h1
+      contradiction
+    case inr s1 =>
+      cases s1
+      case inl s1 =>
+        rewrite [s1] at h1
+        left
+        unfold is_subformula
+        right
+        right
+        assumption
+      case inr s1 =>
+        cases s1
+        case inl s1 =>
+          rewrite [s1] at h1
+          unfold is_subformula at h1
+          cases h1
+          case inl h1 =>
+            contradiction
+          case inr h1 =>
+            left
+            unfold is_subformula
+            right
+            left
+            assumption
+        case inr s1 =>
+          rewrite [s1] at h1
+          left
+          assumption
+  case iff_ phi psi =>
+    obtain s1 := simplify_aux_iff_cases phi psi
+    cases s1
+    case inl s1 =>
+      rewrite [s1] at h1
+      left
+      unfold is_subformula
+      right
+      left
+      assumption
+    case inr s1 =>
+      cases s1
+      case inl s1 =>
+        rewrite [s1] at h1
+        left
+        unfold is_subformula
+        right
+        right
+        assumption
+      case inr s1 =>
+        cases s1
+        case inl s1 =>
+          rewrite [s1] at h1
+          unfold is_subformula at h1
+          cases h1
+          case inl h1 =>
+            contradiction
+          case inr h1 =>
+            left
+            unfold is_subformula
+            right
+            left
+            assumption
+        case inr s1 =>
+          cases s1
+          case inl s1 =>
+            rewrite [s1] at h1
+            unfold is_subformula at h1
+            cases h1
+            case inl h1 =>
+              contradiction
+            case inr h1 =>
+              left
+              unfold is_subformula
+              right
+              right
+              assumption
+          case inr s1 =>
+            rewrite [s1] at h1
+            left
+            assumption
 
 
 -------------------------------------------------------------------------------
