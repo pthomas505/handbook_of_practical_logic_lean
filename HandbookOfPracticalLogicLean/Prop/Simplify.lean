@@ -54,6 +54,8 @@ def simplify :
   | phi => phi
 
 
+#eval (simplify (Formula_| ((T. -> (X <-> F.)) -> ~ (Y \/ (F. /\ Z))))).toString
+
 #eval simplify (Formula_| (((P -> Q) -> T.) \/ ~ F.))
 
 
