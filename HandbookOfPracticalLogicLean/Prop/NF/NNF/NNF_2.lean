@@ -1,3 +1,4 @@
+import HandbookOfPracticalLogicLean.Prop.Replace.Var.One.Rec.Replace
 import HandbookOfPracticalLogicLean.Prop.Semantics
 import HandbookOfPracticalLogicLean.Prop.Syntax.SubFormula
 
@@ -305,6 +306,203 @@ theorem to_nnf_v2_is_nnf_rec_v1
         tauto
     · tauto
     · tauto
+
+
+-------------------------------------------------------------------------------
+
+
+example
+  (F : Formula_)
+  (V V' : String)
+  (h1 : is_nnf_rec_v1 F)
+  (h2 : ¬ is_neg_literal_in_rec V F) :
+  is_tautology (imp_ (imp_ (var_ V) (var_ V')) (imp_ F (replace_var_one_rec V (var_ V') F))) :=
+  by
+  induction F
+  case false_ | true_ =>
+    unfold replace_var_one_rec
+    unfold is_tautology
+    intro σ
+    unfold satisfies
+    simp only [eval]
+    rewrite [Bool.eq_iff_iff]
+    simp only [bool_iff_prop_imp]
+    tauto
+  case var_ X =>
+    unfold replace_var_one_rec
+    split
+    case isTrue c1 =>
+      rewrite [c1]
+      unfold is_tautology
+      intro σ
+      unfold satisfies
+      simp only [eval]
+      rewrite [Bool.eq_iff_iff]
+      simp only [bool_iff_prop_imp]
+      tauto
+    case isFalse c1 =>
+      unfold is_tautology
+      intro σ
+      unfold satisfies
+      simp only [eval]
+      rewrite [Bool.eq_iff_iff]
+      simp only [bool_iff_prop_imp]
+      tauto
+  case not_ phi ih =>
+    cases phi
+    case var_ X =>
+      unfold is_neg_literal_in_rec at h2
+      simp only [replace_var_one_rec]
+      split
+      case isTrue c1 =>
+        contradiction
+      case isFalse c1 =>
+        unfold is_tautology
+        intro σ
+        unfold satisfies
+        simp only [eval]
+        rewrite [Bool.eq_iff_iff]
+        simp only [bool_iff_prop_imp]
+        tauto
+    all_goals
+      unfold is_nnf_rec_v1 at h1
+      contradiction
+  case
+      and_ phi psi phi_ih psi_ih
+    | or_ phi psi phi_ih psi_ih =>
+    unfold is_nnf_rec_v1 at h1
+    obtain ⟨h1_left, h1_right⟩ := h1
+
+    unfold is_neg_literal_in_rec at h2
+    rewrite [not_or] at h2
+    obtain ⟨h2_left, h2_right⟩ := h2
+
+    specialize phi_ih h1_left h2_left
+    specialize psi_ih h1_right h2_right
+
+    clear h1_left h1_right h2_left h2_right
+
+    simp only [replace_var_one_rec]
+
+    set phi' := replace_var_one_rec V (var_ V') phi
+
+    set psi' := replace_var_one_rec V (var_ V') psi
+
+    unfold is_tautology at *
+    unfold satisfies at *
+    simp only [eval] at *
+    intro σ
+    specialize phi_ih σ
+    specialize psi_ih σ
+
+    rewrite [Bool.eq_iff_iff] at *
+    simp only [bool_iff_prop_imp, bool_iff_prop_and, bool_iff_prop_or] at *
+    tauto
+  case
+      imp_ phi psi phi_ih psi_ih
+    | iff_ phi psi phi_ih psi_ih =>
+    unfold is_nnf_rec_v1 at h1
+    contradiction
+
+
+example
+  (F : Formula_)
+  (V V' : String)
+  (h1 : is_nnf_rec_v1 F)
+  (h2 : ¬ is_pos_literal_in_rec V F) :
+  is_tautology (imp_ (imp_ (var_ V) (var_ V')) (imp_ (replace_var_one_rec V (var_ V') F) F)) :=
+  by
+  induction F
+  case false_ | true_ =>
+    unfold replace_var_one_rec
+    unfold is_tautology
+    intro σ
+    unfold satisfies
+    simp only [eval]
+    rewrite [Bool.eq_iff_iff]
+    simp only [bool_iff_prop_imp]
+    tauto
+  case var_ X =>
+    unfold replace_var_one_rec
+    split
+    case isTrue c1 =>
+      rewrite [c1]
+      unfold is_tautology
+      intro σ
+      unfold satisfies
+      simp only [eval]
+      rewrite [Bool.eq_iff_iff]
+      simp only [bool_iff_prop_imp]
+      tauto
+    case isFalse c1 =>
+      unfold is_tautology
+      intro σ
+      unfold satisfies
+      simp only [eval]
+      rewrite [Bool.eq_iff_iff]
+      simp only [bool_iff_prop_imp]
+      tauto
+  case not_ phi ih =>
+    cases phi
+    case var_ X =>
+      simp only [replace_var_one_rec]
+      split
+      case isTrue c1 =>
+        rewrite [c1]
+        unfold is_tautology
+        intro σ
+        unfold satisfies
+        simp only [eval]
+        rewrite [Bool.eq_iff_iff]
+        simp only [bool_iff_prop_imp, bool_iff_prop_not]
+        tauto
+      case isFalse c1 =>
+        unfold is_tautology
+        intro σ
+        unfold satisfies
+        simp only [eval]
+        rewrite [Bool.eq_iff_iff]
+        simp only [bool_iff_prop_imp, bool_iff_prop_not]
+        tauto
+    all_goals
+      unfold is_nnf_rec_v1 at h1
+      contradiction
+  case
+      and_ phi psi phi_ih psi_ih
+    | or_ phi psi phi_ih psi_ih =>
+    unfold is_nnf_rec_v1 at h1
+    obtain ⟨h1_left, h1_right⟩ := h1
+
+    unfold is_pos_literal_in_rec at h2
+    rewrite [not_or] at h2
+    obtain ⟨h2_left, h2_right⟩ := h2
+
+    specialize phi_ih h1_left h2_left
+    specialize psi_ih h1_right h2_right
+
+    clear h1_left h1_right h2_left h2_right
+
+    simp only [replace_var_one_rec]
+
+    set phi' := replace_var_one_rec V (var_ V') phi
+
+    set psi' := replace_var_one_rec V (var_ V') psi
+
+    unfold is_tautology at *
+    unfold satisfies at *
+    simp only [eval] at *
+    intro σ
+    specialize phi_ih σ
+    specialize psi_ih σ
+
+    rewrite [Bool.eq_iff_iff] at *
+    simp only [bool_iff_prop_imp, bool_iff_prop_and, bool_iff_prop_or] at *
+    tauto
+  case
+      imp_ phi psi phi_ih psi_ih
+    | iff_ phi psi phi_ih psi_ih =>
+    unfold is_nnf_rec_v1 at h1
+    contradiction
 
 
 #lint
