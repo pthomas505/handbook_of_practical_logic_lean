@@ -1,3 +1,5 @@
+-- DNF via transformation
+
 import HandbookOfPracticalLogicLean.Prop.Semantics
 import HandbookOfPracticalLogicLean.Prop.NF.NF
 

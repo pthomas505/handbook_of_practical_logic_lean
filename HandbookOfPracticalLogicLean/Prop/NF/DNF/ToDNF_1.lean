@@ -1,3 +1,5 @@
+-- DNF via truth tables
+
 import MathlibExtraLean.List
 
 import HandbookOfPracticalLogicLean.Prop.TruthTable
