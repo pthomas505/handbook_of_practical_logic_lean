@@ -1,3 +1,5 @@
+-- The simplification of set-based representations by the removal of subsumed disjuncts.
+
 import HandbookOfPracticalLogicLean.Prop.NF.DNF.ToDNF_3_Simp_1
 import HandbookOfPracticalLogicLean.Prop.NF.NNF.NNF_1
 
