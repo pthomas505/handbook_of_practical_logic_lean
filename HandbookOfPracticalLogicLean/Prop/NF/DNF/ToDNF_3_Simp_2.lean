@@ -11,6 +11,17 @@ open Formula_
 
 
 /-
+  F = (P1 /\ P2) \/ (P1 /\ P2 /\ Q1)
+
+  If the evaluation of (P1 /\ P2) is true then the evaluation of F is true.
+
+  If the evaluation of (P1 /\ P2) is false then both the evaluation of (P1 /\ P2) is false and the evaluation of (P1 /\ P2 /\ Q1) is false. Hence the evaluation of F is false.
+
+  Hence the evaluation of F is true if and only if the evaluation of (P1 /\ P2) is true.
+-/
+
+
+/-
   If `PS` and `QS` are lists of formulas, and `PS` is a subset of `QS`, then the evaluation of the disjunction of the conjunction of the formulas in `PS` and the conjunction of the formulas in `QS` is true if and only if the evaluation of the conjunction of the formulas in `PS` is true. Hence the conjunction of the formulas in `QS` can be removed from the disjuction.
 -/
 

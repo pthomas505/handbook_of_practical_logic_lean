@@ -1,3 +1,5 @@
+-- Simplification of set-based representation by removal of disjuncts that have complementary literals of the form `p` and `¬ p`.
+
 import HandbookOfPracticalLogicLean.Prop.NF.Negate
 import HandbookOfPracticalLogicLean.Prop.NF.NF
 import HandbookOfPracticalLogicLean.Prop.NF.DNF.ToDNF_3

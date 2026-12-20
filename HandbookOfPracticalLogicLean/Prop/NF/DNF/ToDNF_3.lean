@@ -1,3 +1,5 @@
+-- Set-based representation
+
 import MathlibExtraLean.AllPairs
 
 import HandbookOfPracticalLogicLean.Prop.NF.NF
