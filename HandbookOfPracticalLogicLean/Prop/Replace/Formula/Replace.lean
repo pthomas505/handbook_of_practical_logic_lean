@@ -282,4 +282,171 @@ example
     apply Eq.refl
 
 
+-------------------------------------------------------------------------------
+
+
+/--
+  `replace_formula_one_rec U V F` :=
+
+  `U → V` in `F` for each occurrence of the formula `U` in the formula `F`
+
+  The result of simultaneously replacing each occurrence of the formula `U` in the formula `F` by an occurrence of the formula `V`.
+-/
+@[nolint defsWithUnderscore]
+def replace_formula_one_rec
+  (U V : Formula_) :
+  Formula_ → Formula_
+  | false_ =>
+      if U = false_
+      then V
+      else false_
+  | true_ =>
+      if U = true_
+      then V
+      else true_
+  | var_ X =>
+      if U = var_ X
+      then V
+      else var_ X
+  | not_ phi =>
+      if U = not_ phi
+      then V
+      else not_ (replace_formula_one_rec U V phi)
+  | and_ phi psi =>
+      if U = and_ phi psi
+      then V
+      else and_ (replace_formula_one_rec U V phi) (replace_formula_one_rec U V psi)
+  | or_ phi psi =>
+      if U = or_ phi psi
+      then V
+      else or_ (replace_formula_one_rec U V phi) (replace_formula_one_rec U V psi)
+  | imp_ phi psi =>
+      if U = imp_ phi psi
+      then V
+      else imp_ (replace_formula_one_rec U V phi) (replace_formula_one_rec U V psi)
+  | iff_ phi psi =>
+      if U = iff_ phi psi
+      then V
+      else iff_ (replace_formula_one_rec U V phi) (replace_formula_one_rec U V psi)
+
+
+example
+  (U V : Formula_)
+  (F F' : Formula_)
+  (h1 : replace_formula_one_rec U V F = F') :
+  is_repl_of_formula_in_formula_ind U V F F' :=
+  by
+    induction F generalizing F'
+    case false_ | true_ | var_ X =>
+      unfold replace_formula_one_rec at h1
+      split at h1
+      case isTrue c1 =>
+        apply is_repl_of_formula_in_formula_ind.diff_
+        · rewrite [c1]
+          apply Eq.refl
+        · rewrite [h1]
+          apply Eq.refl
+      case isFalse c1 =>
+        apply is_repl_of_formula_in_formula_ind.same_
+        assumption
+    case not_ phi ih =>
+      unfold replace_formula_one_rec at h1
+      split at h1
+      case isTrue c1 =>
+        apply is_repl_of_formula_in_formula_ind.diff_
+        · rewrite [c1]
+          apply Eq.refl
+        · rewrite [h1]
+          apply Eq.refl
+      case isFalse c1 =>
+        cases F'
+        case not_ phi' =>
+          injection h1 with eq
+          apply is_repl_of_formula_in_formula_ind.not_
+          apply ih
+          assumption
+        all_goals
+          contradiction
+    case and_ phi psi phi_ih psi_ih =>
+      unfold replace_formula_one_rec at h1
+      split at h1
+      case isTrue c1 =>
+        apply is_repl_of_formula_in_formula_ind.diff_
+        · rewrite [c1]
+          apply Eq.refl
+        · rewrite [h1]
+          apply Eq.refl
+      case isFalse c1 =>
+        cases F'
+        case and_ phi' psi' =>
+          injection h1 with phi_eq psi_eq
+          apply is_repl_of_formula_in_formula_ind.and_
+          · apply phi_ih
+            assumption
+          · apply psi_ih
+            assumption
+        all_goals
+          contradiction
+    case or_ phi psi phi_ih psi_ih =>
+      unfold replace_formula_one_rec at h1
+      split at h1
+      case isTrue c1 =>
+        apply is_repl_of_formula_in_formula_ind.diff_
+        · rewrite [c1]
+          apply Eq.refl
+        · rewrite [h1]
+          apply Eq.refl
+      case isFalse c1 =>
+        cases F'
+        case or_ phi' psi' =>
+          injection h1 with phi_eq psi_eq
+          apply is_repl_of_formula_in_formula_ind.or_
+          · apply phi_ih
+            assumption
+          · apply psi_ih
+            assumption
+        all_goals
+          contradiction
+    case imp_ phi psi phi_ih psi_ih =>
+      unfold replace_formula_one_rec at h1
+      split at h1
+      case isTrue c1 =>
+        apply is_repl_of_formula_in_formula_ind.diff_
+        · rewrite [c1]
+          apply Eq.refl
+        · rewrite [h1]
+          apply Eq.refl
+      case isFalse c1 =>
+        cases F'
+        case imp_ phi' psi' =>
+          injection h1 with phi_eq psi_eq
+          apply is_repl_of_formula_in_formula_ind.imp_
+          · apply phi_ih
+            assumption
+          · apply psi_ih
+            assumption
+        all_goals
+          contradiction
+    case iff_ phi psi phi_ih psi_ih =>
+      unfold replace_formula_one_rec at h1
+      split at h1
+      case isTrue c1 =>
+        apply is_repl_of_formula_in_formula_ind.diff_
+        · rewrite [c1]
+          apply Eq.refl
+        · rewrite [h1]
+          apply Eq.refl
+      case isFalse c1 =>
+        cases F'
+        case iff_ phi' psi' =>
+          injection h1 with phi_eq psi_eq
+          apply is_repl_of_formula_in_formula_ind.iff_
+          · apply phi_ih
+            assumption
+          · apply psi_ih
+            assumption
+        all_goals
+          contradiction
+
+
 #lint
