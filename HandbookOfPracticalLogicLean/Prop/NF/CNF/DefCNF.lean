@@ -98,6 +98,20 @@ def mk_defs_aux_3 :
 #eval mk_defs_aux_3 (mk_defs_aux_2 (mk_defs_aux_1 (Formula_| ((p \/ (q /\ ~ r)) /\ s)))).reverse
 
 
+partial def test_1
+  (defs : List Formula_)
+  (F : Formula_) :
+  (List Formula_) × Formula_ :=
+  match List.head? (mk_defs_aux_1 F).reverse with
+  | none => (defs, F)
+  | some U =>
+      let V := ("d" ++ (defs.length + 1).repr)
+      --let V := fresh "d" '+' F.var_set
+      test_1 ((iff_ (var_ V) U) :: defs) (replace_formula_one_rec U (var_ V) F)
+
+#eval (test_1 [] (Formula_| ((p \/ (q /\ ~ r)) /\ s)))
+
+
 -- https://avigad.github.io/lamr/decision_procedures_for_propositional_logic.html#the-tseitin-transformation
 
 @[nolint defsWithUnderscore]
