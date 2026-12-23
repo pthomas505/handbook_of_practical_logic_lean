@@ -1,8 +1,14 @@
+-- Definitional CNF
+
 import HandbookOfPracticalLogicLean.Prop.Replace.Var.One.Rec.Replace
+import HandbookOfPracticalLogicLean.Prop.Replace.Formula.Replace
 import HandbookOfPracticalLogicLean.Prop.Semantics
 import HandbookOfPracticalLogicLean.Prop.Syntax.SubFormula
 import HandbookOfPracticalLogicLean.Prop.TruthTable
 import HandbookOfPracticalLogicLean.Prop.NF.ListConj.ListConj
+
+import MathlibExtraLean.Fresh
+
 
 import Mathlib.Tactic
 
@@ -54,6 +60,42 @@ theorem theorem_2_10
     simp only [← Function.updateITE_eq_Function.updateITE']
     simp only [Function.updateITE_same V X (eval V Q) a1_left]
     exact a1_right
+
+
+@[nolint defsWithUnderscore]
+def mk_defs_aux_1 :
+  Formula_ → List Formula_
+  | and_ phi psi =>
+      let phi_list := mk_defs_aux_1 phi
+      let psi_list := mk_defs_aux_1 psi
+      [and_ phi psi] ++ phi_list ++ psi_list
+  | or_ phi psi =>
+      let phi_list := mk_defs_aux_1 phi
+      let psi_list := mk_defs_aux_1 psi
+      [or_ phi psi] ++ phi_list ++ psi_list
+  | _ => []
+
+@[nolint defsWithUnderscore]
+def mk_defs_aux_2 :
+  List Formula_ → List (String × Formula_)
+  | [] => []
+  | hd :: tl => ((tl.length + 1).repr, hd) :: mk_defs_aux_2 tl
+
+@[nolint defsWithUnderscore]
+def mk_defs_aux_3 :
+  List (String × Formula_) → List (String × Formula_)
+  | [] => []
+  | hd :: tl =>
+      let tl' := List.map (fun p => (p.fst, replace_formula_one_rec hd.snd (var_ hd.fst) p.snd)) tl
+      hd :: mk_defs_aux_3 tl'
+  termination_by l => l.length
+
+
+#eval mk_defs_aux_1 (Formula_| ((p \/ (q /\ ~ r)) /\ s))
+
+#eval mk_defs_aux_2 (mk_defs_aux_1 (Formula_| ((p \/ (q /\ ~ r)) /\ s)))
+
+#eval mk_defs_aux_3 (mk_defs_aux_2 (mk_defs_aux_1 (Formula_| ((p \/ (q /\ ~ r)) /\ s)))).reverse
 
 
 -- https://avigad.github.io/lamr/decision_procedures_for_propositional_logic.html#the-tseitin-transformation
