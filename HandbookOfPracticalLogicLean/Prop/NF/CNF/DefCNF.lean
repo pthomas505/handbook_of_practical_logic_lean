@@ -111,6 +111,25 @@ partial def test_1
 #eval (test_1 [] (Formula_| ((p \/ (q /\ ~ r)) /\ s)))
 
 
+@[nolint defsWithUnderscore]
+def mk_defs_aux_4
+  (defs : List Formula_) :
+  Formula_ → (List Formula_ × Formula_)
+  | and_ phi psi =>
+      let (defs', phi') := mk_defs_aux_4 defs phi
+      let (defs'', psi') := mk_defs_aux_4 defs' psi
+      let V := fresh "d" '+' (formula_list_var_set (defs' ++ defs''))
+      (((iff_ (var_ V) (and_ phi' psi')) :: defs''), var_ V)
+  | or_ phi psi =>
+      let (defs', phi') := mk_defs_aux_4 defs phi
+      let (defs'', psi') := mk_defs_aux_4 defs' psi
+      let V := fresh "d" '+' (formula_list_var_set (defs' ++ defs''))
+      (((iff_ (var_ V) (or_ phi' psi')) :: defs''), var_ V)
+  | F => (defs, F)
+
+#eval (mk_defs_aux_4 [] (Formula_| ((p \/ (q /\ ~ r)) /\ s)))
+
+
 -- https://avigad.github.io/lamr/decision_procedures_for_propositional_logic.html#the-tseitin-transformation
 
 @[nolint defsWithUnderscore]
@@ -164,6 +183,7 @@ def print_defs
   for i in [:defs.size] do
     IO.println s!"def_{i} := {defs[i]!}"
 
+#eval print_defs (Formula_| ((p \/ (q /\ ~ r)) /\ s))
 
 #eval print_defs (Formula_| ((((p /\ q) /\ ~ r) \/ (r /\ (~ p \/ ~ q))) /\ (~ s \/ (p /\ t))))
 
