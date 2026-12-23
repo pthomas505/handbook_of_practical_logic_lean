@@ -129,6 +129,8 @@ def mk_defs_aux_4
 
 #eval (mk_defs_aux_4 [] (Formula_| ((p \/ (q /\ ~ r)) /\ s)))
 
+#eval (mk_defs_aux_4 [] (Formula_| ((((p /\ q) /\ ~ r) \/ (r /\ (~ p \/ ~ q))) /\ (~ s \/ (p /\ t)))))
+
 
 -- https://avigad.github.io/lamr/decision_procedures_for_propositional_logic.html#the-tseitin-transformation
 
