@@ -118,16 +118,16 @@ def mk_defs_aux_4
   | and_ phi psi =>
       let (defs', phi') := mk_defs_aux_4 defs phi
       let (defs'', psi') := mk_defs_aux_4 defs' psi
-      let V := fresh "d" '+' (formula_list_var_set (defs' ++ defs''))
+      let V := fresh "d" '+' (formula_list_var_set (phi' :: psi' :: defs' ++ defs''))
       (((iff_ (var_ V) (and_ phi' psi')) :: defs''), var_ V)
   | or_ phi psi =>
       let (defs', phi') := mk_defs_aux_4 defs phi
       let (defs'', psi') := mk_defs_aux_4 defs' psi
-      let V := fresh "d" '+' (formula_list_var_set (defs' ++ defs''))
+      let V := fresh "d" '+' (formula_list_var_set (phi' :: psi' :: defs' ++ defs''))
       (((iff_ (var_ V) (or_ phi' psi')) :: defs''), var_ V)
   | F => (defs, F)
 
-#eval (mk_defs_aux_4 [] (Formula_| ((p \/ (q /\ ~ r)) /\ s)))
+#eval (mk_defs_aux_4 [] (Formula_| ((p \/ (d /\ ~ r)) /\ s)))
 
 #eval (mk_defs_aux_4 [] (Formula_| ((((p /\ q) /\ ~ r) \/ (r /\ (~ p \/ ~ q))) /\ (~ s \/ (p /\ t)))))
 
