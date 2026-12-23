@@ -127,7 +127,7 @@ def mk_defs_aux_4
       (((iff_ (var_ V) (or_ phi' psi')) :: defs''), var_ V)
   | F => (defs, F)
 
-#eval (mk_defs_aux_4 [] (Formula_| ((p \/ (d /\ ~ r)) /\ s)))
+#eval (mk_defs_aux_4 [] (Formula_| ((p \/ (q /\ ~ r)) /\ s)))
 
 #eval (mk_defs_aux_4 [] (Formula_| ((((p /\ q) /\ ~ r) \/ (r /\ (~ p \/ ~ q))) /\ (~ s \/ (p /\ t)))))
 
