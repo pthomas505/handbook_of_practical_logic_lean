@@ -105,8 +105,7 @@ partial def test_1
   match List.head? (mk_defs_aux_1 F).reverse with
   | none => (defs, F)
   | some U =>
-      let V := ("d" ++ (defs.length + 1).repr)
-      --let V := fresh "d" '+' F.var_set
+      let V := fresh "d" '+' (formula_list_var_set (F :: defs))
       test_1 ((iff_ (var_ V) U) :: defs) (replace_formula_one_rec U (var_ V) F)
 
 #eval (test_1 [] (Formula_| ((p \/ (q /\ ~ r)) /\ s)))
