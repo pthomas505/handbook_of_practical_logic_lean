@@ -449,4 +449,68 @@ example
           contradiction
 
 
+example
+  (σ : ValuationAsTotalFunction)
+  (U : String)
+  (V : Formula_)
+  (F : Formula_) :
+  eval σ (replace_formula_one_rec (var_ U) V F) =
+    eval (Function.updateITE' σ U (eval σ V)) F :=
+  by
+    induction F generalizing σ
+    case false_ | true_ =>
+      unfold replace_formula_one_rec
+      split
+      case isTrue c1 =>
+        contradiction
+      case isFalse c1 =>
+        unfold eval
+        apply Eq.refl
+    case var_ X =>
+      unfold replace_formula_one_rec
+      split
+      case isTrue c1 =>
+        injection c1 with eq
+        rewrite [eq]
+        simp only [eval]
+        unfold Function.updateITE'
+        split
+        case isTrue c2 =>
+          apply Eq.refl
+        case isFalse c2 =>
+          contradiction
+      case isFalse c1 =>
+        simp only [eval]
+        unfold Function.updateITE'
+        split
+        case isTrue c2 =>
+          rewrite [c2] at c1
+          contradiction
+        case isFalse c2 =>
+          apply Eq.refl
+    case not_ phi ih =>
+      unfold replace_formula_one_rec
+      split
+      case isTrue c1 =>
+        contradiction
+      case isFalse c1 =>
+        simp only [eval]
+        congr 1
+        apply ih
+    case
+        and_ phi psi phi_ih psi_ih
+      | or_ phi psi phi_ih psi_ih
+      | imp_ phi psi phi_ih psi_ih
+      | iff_ phi psi phi_ih psi_ih =>
+      unfold replace_formula_one_rec
+      split
+      case isTrue c1 =>
+        contradiction
+      case isFalse c1 =>
+        simp only [eval]
+        congr 1
+        · apply phi_ih
+        · apply psi_ih
+
+
 #lint
