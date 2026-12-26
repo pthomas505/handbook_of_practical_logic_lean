@@ -449,7 +449,7 @@ example
           contradiction
 
 
-example
+theorem theorem_2_3_replace_formula_one_rec
   (σ : ValuationAsTotalFunction)
   (U : String)
   (V : Formula_)
@@ -470,14 +470,13 @@ example
       unfold replace_formula_one_rec
       split
       case isTrue c1 =>
-        injection c1 with eq
-        rewrite [eq]
         simp only [eval]
         unfold Function.updateITE'
         split
         case isTrue c2 =>
           apply Eq.refl
         case isFalse c2 =>
+          injection c1 with eq
           contradiction
       case isFalse c1 =>
         simp only [eval]
