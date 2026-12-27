@@ -60,7 +60,7 @@ example
         apply Exists.intro F
         constructor
         · exact a2
-        · rfl
+        · apply Eq.refl
 
       cases s1
       case inl s1 =>

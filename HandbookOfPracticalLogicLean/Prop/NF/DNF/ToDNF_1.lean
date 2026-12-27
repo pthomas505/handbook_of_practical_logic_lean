@@ -218,7 +218,7 @@ theorem eval_eq_true_imp_eval_to_dnf_eq_true_aux
         exact h1
       · simp only [Bool.decide_eq_true]
         exact h2
-    · rfl
+    · apply Eq.refl
   · apply eval_of_mk_lits_same_valuation_eq_true
 
 
@@ -232,7 +232,7 @@ theorem eval_eq_true_imp_eval_to_dnf_eq_true
   rewrite [to_dnf_diff_init_eq init V]
   apply eval_eq_true_imp_eval_to_dnf_eq_true_aux
   · intro X a1
-    rfl
+    apply Eq.refl
   · exact h1
 
 

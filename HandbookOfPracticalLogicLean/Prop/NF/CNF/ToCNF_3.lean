@@ -65,7 +65,7 @@ theorem list_of_lists_to_conjunction_of_disjunctions_singleton
   simp only [List.map_cons, List.map_nil]
   unfold list_disj
   unfold list_conj
-  rfl
+  apply Eq.refl
 
 
 #lint
