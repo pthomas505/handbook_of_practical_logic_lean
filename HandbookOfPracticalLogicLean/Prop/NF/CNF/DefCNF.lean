@@ -196,5 +196,14 @@ example
     set X := (fresh cs c (tseitin_aux cs c var_set phi).var_set)
     simp only [Finset.singleton_subset_iff]
     apply Finset.mem_insert_self
-  all_goals
-    sorry
+  case
+      and_ phi psi
+    | or_ phi psi
+    | imp_ phi psi
+    | iff_ phi psi =>
+    unfold tseitin_aux
+    simp only
+    unfold Formula_.var_set
+    set X := fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
+    simp only [Finset.singleton_subset_iff]
+    apply Finset.mem_insert_self
