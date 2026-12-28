@@ -179,4 +179,22 @@ example
   (h1 : F.var_set ⊆ var_set) :
   (tseitin_aux cs c var_set F).lit.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
   by
+  cases F
+  case false_ | true_ =>
+    unfold tseitin_aux
+    simp only
+    unfold Formula_.var_set
+    apply Finset.empty_subset
+  case var_ X =>
+    unfold tseitin_aux
+    simp only
+    exact h1
+  case not_ phi =>
+    unfold tseitin_aux
+    simp only
+    unfold Formula_.var_set
+    set X := (fresh cs c (tseitin_aux cs c var_set phi).var_set)
+    simp only [Finset.singleton_subset_iff]
+    apply Finset.mem_insert_self
+  all_goals
     sorry
