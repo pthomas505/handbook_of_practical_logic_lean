@@ -157,6 +157,26 @@ theorem tseitin_aux_var_set
 
     unfold tseitin_aux
     simp only
-    sorry
+    trans (tseitin_aux css c var_set phi).var_set
+    · apply ih
+      exact h1
+    · apply Finset.subset_insert
+  case and_ phi psi phi_ih psi_ih =>
+    unfold Formula_.var_set at h1
+    simp only [Finset.union_subset_iff] at h1
+    obtain ⟨h1_left, h1_right⟩ := h1
+
+    unfold tseitin_aux
+    simp only
+    trans (tseitin_aux css c (tseitin_aux css c var_set phi).var_set psi).var_set
+    · trans (tseitin_aux css c var_set phi).var_set
+      · apply phi_ih
+        exact h1_left
+      · apply psi_ih
+        trans var_set
+        · exact h1_right
+        · apply phi_ih
+          exact h1_left
+    · apply Finset.subset_insert
   all_goals
     sorry
