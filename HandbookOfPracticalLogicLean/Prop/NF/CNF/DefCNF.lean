@@ -161,7 +161,11 @@ theorem tseitin_aux_var_set
     · apply ih
       exact h1
     · apply Finset.subset_insert
-  case and_ phi psi phi_ih psi_ih =>
+  case
+      and_ phi psi phi_ih psi_ih
+    | or_ phi psi phi_ih psi_ih
+    | imp_ phi psi phi_ih psi_ih
+    | iff_ phi psi phi_ih psi_ih =>
     unfold Formula_.var_set at h1
     simp only [Finset.union_subset_iff] at h1
     obtain ⟨h1_left, h1_right⟩ := h1
@@ -178,5 +182,3 @@ theorem tseitin_aux_var_set
         · apply phi_ih
           exact h1_left
     · apply Finset.subset_insert
-  all_goals
-    sorry
