@@ -214,8 +214,15 @@ example
   (c : Char)
   (var_set : Finset String)
   (F : Formula_)
-  (h1 : F.var_set ⊆ var_set) :
-  ∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list →
-    D.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
+  (D : Formula_)
+  (h1 : F.var_set ⊆ var_set)
+  (h2 : D ∈ (tseitin_aux cs c var_set F).def_list) :
+  D.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
   by
-  sorry
+  induction F
+  case false_ | true_ | var_ X =>
+    unfold tseitin_aux at h2
+    simp only at h2
+    simp only [List.not_mem_nil] at h2
+  all_goals
+    sorry
