@@ -71,65 +71,92 @@ theorem theorem_2_10
 
 /--
   The result of running `tseitin_aux` on a formula.
-  `all_var_set` : every variable name that is taken so far.
+  `var_set` : every variable name that is taken so far.
   `def_list` : the definitions `V ↔ ...` that were introduced.
   `lit`  : the formula that now stands for the input formula.
 -/
 structure TseitinResult where
-  all_var_set : Finset String
+  var_set : Finset String
   def_list : List Formula_
   lit : Formula_
 
 
 def tseitin_aux
-  (all_var_set : Finset String) :
+  (css : String)
+  (c : Char)
+  (var_set : Finset String) :
   Formula_ → TseitinResult
-  | false_ => { all_var_set := all_var_set, def_list := [], lit := false_ }
-  | true_ => { all_var_set := all_var_set, def_list := [], lit := true_ }
-  | var_ X => { all_var_set := all_var_set, def_list := [], lit := var_ X }
+  | false_ => { var_set := var_set, def_list := [], lit := false_ }
+  | true_ => { var_set := var_set, def_list := [], lit := true_ }
+  | var_ X => { var_set := var_set, def_list := [], lit := var_ X }
   | not_ phi =>
-      let r := tseitin_aux all_var_set phi
-      let V := fresh "d" '+' r.all_var_set
-      { all_var_set := insert V r.all_var_set
+      let r := tseitin_aux css c var_set phi
+      let V := fresh css c r.var_set
+      { var_set := insert V r.var_set
         def_list := iff_ (var_ V) (not_ r.lit) :: r.def_list
         lit := var_ V }
   | and_ phi psi =>
-      let r1 := tseitin_aux all_var_set phi
-      let r2 := tseitin_aux r1.all_var_set psi
-      let V := fresh "d" '+' r2.all_var_set
-      { all_var_set := insert V r2.all_var_set
+      let r1 := tseitin_aux css c var_set phi
+      let r2 := tseitin_aux css c r1.var_set psi
+      let V := fresh css c r2.var_set
+      { var_set := insert V r2.var_set
         def_list := iff_ (var_ V) (and_ r1.lit r2.lit) :: (r1.def_list ++ r2.def_list)
         lit := var_ V }
   | or_ phi psi =>
-      let r1 := tseitin_aux all_var_set phi
-      let r2 := tseitin_aux r1.all_var_set psi
-      let V := fresh "d" '+' r2.all_var_set
-      { all_var_set := insert V r2.all_var_set
+      let r1 := tseitin_aux css c var_set phi
+      let r2 := tseitin_aux css c r1.var_set psi
+      let V := fresh css c r2.var_set
+      { var_set := insert V r2.var_set
         def_list := iff_ (var_ V) (or_ r1.lit r2.lit) :: (r1.def_list ++ r2.def_list)
         lit := var_ V }
   | imp_ phi psi =>
-      let r1 := tseitin_aux all_var_set phi
-      let r2 := tseitin_aux r1.all_var_set psi
-      let V := fresh "d" '+' r2.all_var_set
-      { all_var_set := insert V r2.all_var_set
+      let r1 := tseitin_aux css c var_set phi
+      let r2 := tseitin_aux css c r1.var_set psi
+      let V := fresh css c r2.var_set
+      { var_set := insert V r2.var_set
         def_list := iff_ (var_ V) (imp_ r1.lit r2.lit) :: (r1.def_list ++ r2.def_list)
         lit := var_ V }
   | iff_ phi psi =>
-      let r1 := tseitin_aux all_var_set phi
-      let r2 := tseitin_aux r1.all_var_set psi
-      let V := fresh "d" '+' r2.all_var_set
-      { all_var_set := insert V r2.all_var_set
+      let r1 := tseitin_aux css c var_set phi
+      let r2 := tseitin_aux css c r1.var_set psi
+      let V := fresh css c r2.var_set
+      { var_set := insert V r2.var_set
         def_list := iff_ (var_ V) (iff_ r1.lit r2.lit) :: (r1.def_list ++ r2.def_list)
         lit := var_ V }
 
 
 def tseitin
+  (css : String)
+  (c : Char)
   (F : Formula_) :
   Formula_ :=
-  let r := tseitin_aux F.var_set F
+  let r := tseitin_aux css c F.var_set F
   list_conj (r.lit :: r.def_list)
 
 
-#eval (tseitin (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t)))).toString
+#eval (tseitin "d" '+' (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t)))).toString
 
-#eval let F := (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t))); (tseitin_aux F.var_set F).all_var_set
+#eval let F := (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t))); (tseitin_aux "d" '+' F.var_set F).var_set
+
+
+theorem tseitin_aux_var_set
+  (css : String)
+  (c : Char)
+  (var_set : Finset String)
+  (F : Formula_)
+  (h1 : F.var_set ⊆ var_set) :
+  var_set ⊆ (tseitin_aux css c var_set F).var_set :=
+  by
+  induction F generalizing var_set
+  case false_ | true_ | var_ X =>
+    unfold tseitin_aux
+    simp only
+    apply Set.Subset.refl
+  case not_ phi ih =>
+    unfold Formula_.var_set at h1
+
+    unfold tseitin_aux
+    simp only
+    sorry
+  all_goals
+    sorry
