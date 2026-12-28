@@ -71,54 +71,54 @@ theorem theorem_2_10
 
 /--
   The result of running `tseitin_aux` on a formula.
-  `used` : every variable name that is taken so far.
+  `all_var_set` : every variable name that is taken so far.
   `def_list` : the definitions `V ↔ ...` that were introduced.
   `lit`  : the formula that now stands for the input formula.
 -/
 structure TseitinResult where
-  used : Finset String
+  all_var_set : Finset String
   def_list : List Formula_
   lit : Formula_
 
 
 def tseitin_aux
-  (used : Finset String) :
+  (all_var_set : Finset String) :
   Formula_ → TseitinResult
-  | false_ => { used := used, def_list := [], lit := false_ }
-  | true_ => { used := used, def_list := [], lit := true_ }
-  | var_ X => { used := used, def_list := [], lit := var_ X }
+  | false_ => { all_var_set := all_var_set, def_list := [], lit := false_ }
+  | true_ => { all_var_set := all_var_set, def_list := [], lit := true_ }
+  | var_ X => { all_var_set := all_var_set, def_list := [], lit := var_ X }
   | not_ phi =>
-      let r := tseitin_aux used phi
-      let V := fresh "d" '+' r.used
-      { used := insert V r.used
+      let r := tseitin_aux all_var_set phi
+      let V := fresh "d" '+' r.all_var_set
+      { all_var_set := insert V r.all_var_set
         def_list := iff_ (var_ V) (not_ r.lit) :: r.def_list
         lit := var_ V }
   | and_ phi psi =>
-      let r1 := tseitin_aux used phi
-      let r2 := tseitin_aux r1.used psi
-      let V := fresh "d" '+' r2.used
-      { used := insert V r2.used
+      let r1 := tseitin_aux all_var_set phi
+      let r2 := tseitin_aux r1.all_var_set psi
+      let V := fresh "d" '+' r2.all_var_set
+      { all_var_set := insert V r2.all_var_set
         def_list := iff_ (var_ V) (and_ r1.lit r2.lit) :: (r1.def_list ++ r2.def_list)
         lit := var_ V }
   | or_ phi psi =>
-      let r1 := tseitin_aux used phi
-      let r2 := tseitin_aux r1.used psi
-      let V := fresh "d" '+' r2.used
-      { used := insert V r2.used
+      let r1 := tseitin_aux all_var_set phi
+      let r2 := tseitin_aux r1.all_var_set psi
+      let V := fresh "d" '+' r2.all_var_set
+      { all_var_set := insert V r2.all_var_set
         def_list := iff_ (var_ V) (or_ r1.lit r2.lit) :: (r1.def_list ++ r2.def_list)
         lit := var_ V }
   | imp_ phi psi =>
-      let r1 := tseitin_aux used phi
-      let r2 := tseitin_aux r1.used psi
-      let V := fresh "d" '+' r2.used
-      { used := insert V r2.used
+      let r1 := tseitin_aux all_var_set phi
+      let r2 := tseitin_aux r1.all_var_set psi
+      let V := fresh "d" '+' r2.all_var_set
+      { all_var_set := insert V r2.all_var_set
         def_list := iff_ (var_ V) (imp_ r1.lit r2.lit) :: (r1.def_list ++ r2.def_list)
         lit := var_ V }
   | iff_ phi psi =>
-      let r1 := tseitin_aux used phi
-      let r2 := tseitin_aux r1.used psi
-      let V := fresh "d" '+' r2.used
-      { used := insert V r2.used
+      let r1 := tseitin_aux all_var_set phi
+      let r2 := tseitin_aux r1.all_var_set psi
+      let V := fresh "d" '+' r2.all_var_set
+      { all_var_set := insert V r2.all_var_set
         def_list := iff_ (var_ V) (iff_ r1.lit r2.lit) :: (r1.def_list ++ r2.def_list)
         lit := var_ V }
 
@@ -131,3 +131,5 @@ def tseitin
 
 
 #eval (tseitin (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t)))).toString
+
+#eval let F := (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t))); (tseitin_aux F.var_set F).all_var_set
