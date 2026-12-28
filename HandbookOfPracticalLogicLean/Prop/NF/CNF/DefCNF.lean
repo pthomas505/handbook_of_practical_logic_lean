@@ -143,8 +143,7 @@ theorem tseitin_aux_var_set
   (cs : String)
   (c : Char)
   (var_set : Finset String)
-  (F : Formula_)
-  (h1 : F.var_set ⊆ var_set) :
+  (F : Formula_) :
   var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
   by
   induction F generalizing var_set
@@ -153,34 +152,22 @@ theorem tseitin_aux_var_set
     simp only
     apply Set.Subset.refl
   case not_ phi ih =>
-    unfold Formula_.var_set at h1
-
     unfold tseitin_aux
     simp only
     trans (tseitin_aux cs c var_set phi).var_set
     · apply ih
-      exact h1
     · apply Finset.subset_insert
   case
       and_ phi psi phi_ih psi_ih
     | or_ phi psi phi_ih psi_ih
     | imp_ phi psi phi_ih psi_ih
     | iff_ phi psi phi_ih psi_ih =>
-    unfold Formula_.var_set at h1
-    simp only [Finset.union_subset_iff] at h1
-    obtain ⟨h1_left, h1_right⟩ := h1
-
     unfold tseitin_aux
     simp only
     trans (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
     · trans (tseitin_aux cs c var_set phi).var_set
       · apply phi_ih
-        exact h1_left
       · apply psi_ih
-        trans var_set
-        · exact h1_right
-        · apply phi_ih
-          exact h1_left
     · apply Finset.subset_insert
 
 
