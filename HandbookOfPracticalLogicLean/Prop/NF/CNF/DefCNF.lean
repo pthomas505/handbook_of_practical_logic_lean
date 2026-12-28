@@ -207,3 +207,15 @@ example
     set X := fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
     simp only [Finset.singleton_subset_iff]
     apply Finset.mem_insert_self
+
+
+example
+  (cs : String)
+  (c : Char)
+  (var_set : Finset String)
+  (F : Formula_)
+  (h1 : F.var_set ⊆ var_set) :
+  ∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list →
+    D.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
+  by
+  sorry
