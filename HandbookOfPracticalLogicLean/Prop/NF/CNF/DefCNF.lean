@@ -226,7 +226,6 @@ example
     simp only [List.not_mem_nil] at a1
   case not_ phi ih =>
     unfold Formula_.var_set at h1
-    specialize ih h1
 
     unfold tseitin_aux at a1
     simp only at a1
@@ -241,10 +240,13 @@ example
       simp only [Formula_.var_set]
       simp only [Finset.singleton_union]
       apply Finset.insert_subset_insert
-      sorry
+      apply tseitin_aux_lit_var_set_subset_var_set
+      exact h1
     case inr a1 =>
-      sorry
-
-
+      trans (tseitin_aux cs c var_set phi).var_set
+      · apply ih
+        · exact h1
+        · exact a1
+      · apply Finset.subset_insert
   all_goals
     sorry
