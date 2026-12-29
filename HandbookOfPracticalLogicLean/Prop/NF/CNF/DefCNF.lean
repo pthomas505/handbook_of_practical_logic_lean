@@ -219,7 +219,7 @@ example
     D.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
   by
   intro D a1
-  induction F
+  induction F generalizing var_set
   case false_ | true_ | var_ X =>
     unfold tseitin_aux at a1
     simp only at a1
@@ -287,6 +287,12 @@ example
           · apply tseitin_aux_var_set
         · apply Finset.subset_insert
       case inr a1 =>
-        sorry
+        trans (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
+        · apply psi_ih
+          · trans var_set
+            · exact h1_right
+            · apply tseitin_aux_var_set
+          · exact a1
+        · apply Finset.subset_insert
   all_goals
     sorry
