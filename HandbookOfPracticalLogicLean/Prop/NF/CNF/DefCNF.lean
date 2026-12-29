@@ -298,3 +298,16 @@ theorem tseitin_aux_def_var_set_subset_var_set
             · apply tseitin_aux_var_set
           · exact a1
         · apply Finset.subset_insert
+
+
+theorem tseitin_aux_sound
+  (σ : ValuationAsTotalFunction)
+  (cs : String)
+  (c : Char)
+  (var_set : Finset String)
+  (F : Formula_)
+  (h1 : ∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list → eval σ D = true) :
+  eval σ (tseitin_aux cs c var_set F).lit =
+    eval σ F :=
+  by
+  sorry
