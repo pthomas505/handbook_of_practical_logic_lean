@@ -171,7 +171,7 @@ theorem tseitin_aux_var_set
     · apply Finset.subset_insert
 
 
-example
+theorem tseitin_aux_lit_var_set_subset_var_set
   (cs : String)
   (c : Char)
   (var_set : Finset String)
