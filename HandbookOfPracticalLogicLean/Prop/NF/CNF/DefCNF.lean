@@ -330,7 +330,11 @@ theorem tseitin_aux_sound
     unfold eval
     rewrite [← ih]
     exact h1_left
-  case and_ phi psi phi_ih psi_ih =>
+  case
+      and_ phi psi phi_ih psi_ih
+    | or_ phi psi phi_ih psi_ih
+    | imp_ phi psi phi_ih psi_ih
+    | iff_ phi psi phi_ih psi_ih =>
     unfold tseitin_aux at h1
     simp only at h1
     simp only [List.mem_cons, List.mem_append] at h1
@@ -354,5 +358,3 @@ theorem tseitin_aux_sound
       apply h1_right
       left
       exact a1
-  all_goals
-    sorry
