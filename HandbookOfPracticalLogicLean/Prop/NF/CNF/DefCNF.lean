@@ -310,4 +310,25 @@ theorem tseitin_aux_sound
   eval σ (tseitin_aux cs c var_set F).lit =
     eval σ F :=
   by
-  sorry
+  induction F
+  case false_ | true_ | var_ X =>
+    unfold tseitin_aux
+    simp only
+  case not_ phi ih =>
+    unfold tseitin_aux at h1
+    simp only at h1
+    simp only [List.mem_cons] at h1
+    simp only [forall_eq_or_imp] at h1
+    obtain ⟨h1_left, h1_right⟩ := h1
+    simp only [eval] at h1_left
+    simp only [b_iff_eq_true] at h1_left
+
+    unfold tseitin_aux
+    simp only
+    set X := fresh cs c (tseitin_aux cs c var_set phi).var_set
+    specialize ih h1_right
+    unfold eval
+    rewrite [← ih]
+    exact h1_left
+  all_goals
+    sorry
