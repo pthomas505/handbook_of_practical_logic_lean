@@ -214,15 +214,37 @@ example
   (c : Char)
   (var_set : Finset String)
   (F : Formula_)
-  (D : Formula_)
-  (h1 : F.var_set ⊆ var_set)
-  (h2 : D ∈ (tseitin_aux cs c var_set F).def_list) :
-  D.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
+  (h1 : F.var_set ⊆ var_set) :
+  ∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list →
+    D.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
   by
+  intro D a1
   induction F
   case false_ | true_ | var_ X =>
-    unfold tseitin_aux at h2
-    simp only at h2
-    simp only [List.not_mem_nil] at h2
+    unfold tseitin_aux at a1
+    simp only at a1
+    simp only [List.not_mem_nil] at a1
+  case not_ phi ih =>
+    unfold Formula_.var_set at h1
+    specialize ih h1
+
+    unfold tseitin_aux at a1
+    simp only at a1
+    simp only [List.mem_cons] at a1
+
+    unfold tseitin_aux
+    simp only
+    set X := fresh cs c (tseitin_aux cs c var_set phi).var_set
+    cases a1
+    case inl a1 =>
+      rewrite [a1]
+      simp only [Formula_.var_set]
+      simp only [Finset.singleton_union]
+      apply Finset.insert_subset_insert
+      sorry
+    case inr a1 =>
+      sorry
+
+
   all_goals
     sorry
