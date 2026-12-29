@@ -209,7 +209,7 @@ theorem tseitin_aux_lit_var_set_subset_var_set
     apply Finset.mem_insert_self
 
 
-example
+theorem tseitin_aux_def_var_set_subset_var_set
   (cs : String)
   (c : Char)
   (var_set : Finset String)
