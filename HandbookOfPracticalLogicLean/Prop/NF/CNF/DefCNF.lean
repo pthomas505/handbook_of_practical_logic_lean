@@ -248,5 +248,45 @@ example
         · exact h1
         · exact a1
       · apply Finset.subset_insert
+  case and_ phi psi phi_ih psi_ih =>
+    unfold Formula_.var_set at h1
+    simp only [Finset.union_subset_iff] at h1
+    obtain ⟨h1_left, h1_right⟩ := h1
+
+    unfold tseitin_aux at a1
+    simp only at a1
+    simp only [List.mem_cons, List.mem_append] at a1
+
+    unfold tseitin_aux
+    simp only
+    set X := fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
+    cases a1
+    case inl a1 =>
+      rewrite [a1]
+      simp only [Formula_.var_set]
+      simp only [Finset.singleton_union]
+      apply Finset.insert_subset_insert
+      simp only [Finset.union_subset_iff]
+      constructor
+      · trans (tseitin_aux cs c var_set phi).var_set
+        · apply tseitin_aux_lit_var_set_subset_var_set
+          exact h1_left
+        · apply tseitin_aux_var_set
+      · apply tseitin_aux_lit_var_set_subset_var_set
+        trans var_set
+        · exact h1_right
+        · apply tseitin_aux_var_set
+    case inr a1 =>
+      cases a1
+      case inl a1 =>
+        trans (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
+        · trans (tseitin_aux cs c var_set phi).var_set
+          · apply phi_ih
+            · exact h1_left
+            · exact a1
+          · apply tseitin_aux_var_set
+        · apply Finset.subset_insert
+      case inr a1 =>
+        sorry
   all_goals
     sorry
