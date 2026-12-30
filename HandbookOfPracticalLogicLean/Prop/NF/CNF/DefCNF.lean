@@ -134,6 +134,55 @@ def tseitin
   list_conj (r.lit :: r.def_list)
 
 
+#eval (tseitin_aux "d" '+' {} false_).def_list.map toString
+#eval (tseitin_aux "d" '+' {} false_).lit.toString
+
+#eval let F := (Formula_| X); (tseitin_aux "d" '+' F.var_set F).def_list.map toString
+#eval let F := (Formula_| X); (tseitin_aux "d" '+' F.var_set F).lit.toString
+
+#eval let F := (Formula_| ~ X); (tseitin_aux "d" '+' F.var_set F).def_list.map toString
+#eval let F := (Formula_| ~ X); (tseitin_aux "d" '+' F.var_set F).lit.toString
+#eval let F := (Formula_| ~ X); (tseitin "d" '+' F).toString
+
+
+example
+  (X : String)
+  (d : String)
+  (h1 : ¬ X = d) :
+  are_equisatisfiable (not_ (var_ X)) (and_ (var_ d) (iff_ (var_ d) (not_ (var_ X)))) :=
+  by
+  unfold are_equisatisfiable
+  unfold is_satisfiable
+  unfold satisfies
+  simp only [eval]
+  simp only [bool_iff_prop_and]
+  simp only [b_iff_eq_true]
+  constructor
+  · intro a1
+    obtain ⟨σ, a1⟩ := a1
+    apply Exists.intro (Function.updateITE σ d true)
+    constructor
+    · unfold Function.updateITE
+      split
+      case isTrue c1 =>
+        apply Eq.refl
+      case isFalse c1 =>
+        contradiction
+    · unfold Function.updateITE
+      split
+      case isTrue c1 =>
+        rewrite [a1]
+        apply Eq.refl
+      case isFalse c1 =>
+        contradiction
+  · intro a1
+    obtain ⟨σ, ⟨a1_left, a1_right⟩⟩ := a1
+    rewrite [a1_left] at a1_right
+    apply Exists.intro σ
+    rewrite [← a1_right]
+    apply Eq.refl
+
+
 #eval (tseitin "d" '+' (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t)))).toString
 
 #eval let F := (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t))); (tseitin_aux "d" '+' F.var_set F).var_set
@@ -360,6 +409,23 @@ theorem tseitin_aux_sound
       exact a1
 
 
+theorem extend_valuation
+  (σ : ValuationAsTotalFunction)
+  (css : Finset String)
+  (V : String)
+  (F : Formula_)
+  (FS : List Formula_)
+  (h1 : V ∉ css)
+  (h2 : F.var_set ⊆ css)
+  (h3 : ∀ (U : Formula_), U ∈ FS → U.var_set ⊆ css)
+  (h4 : ∀ (U : Formula_), U ∈ FS → eval σ U = true) :
+  ∃ (τ : ValuationAsTotalFunction),
+    (∀ (X : String), X ∈ css → τ X = σ X) ∧
+    (∀ (U : Formula_), U ∈ (iff_ (var_ V) F) :: FS → eval τ U = true) :=
+  by
+  sorry
+
+
 theorem tseitin_aux_complete
   (σ : ValuationAsTotalFunction)
   (cs : String)
@@ -391,13 +457,31 @@ theorem tseitin_aux_complete
     set V := fresh cs c (tseitin_aux cs c var_set phi).var_set
     simp only [List.mem_cons]
     simp only [forall_eq_or_imp]
+
+    obtain s1 := tseitin_aux_sound τ cs c var_set phi ih_right
+
     apply Exists.intro τ
     constructor
-    · exact ih_left
+    · intro X a1
+      exact ih_left X a1
+      /-
+      unfold Function.updateITE
+      split
+      case isTrue c1 =>
+        unfold V at c1
+        obtain s1 := fresh_not_mem cs c (tseitin_aux cs c var_set phi).var_set
+        obtain s2 := tseitin_aux_var_set cs c var_set phi
+        rewrite [← c1] at s1
+        exfalso
+        apply s1
+        apply Finset.mem_of_subset s2 a1
+      case isFalse c1 =>
+        apply Eq.refl
+        apply ih_left
+        exact a1
+      -/
     · constructor
-      · simp only [eval]
-        simp only [b_iff_eq_true]
-        sorry
+      · sorry
       · exact ih_right
   all_goals
     sorry
