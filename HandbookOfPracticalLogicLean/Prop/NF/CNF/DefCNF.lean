@@ -369,6 +369,17 @@ theorem tseitin_aux_complete
   (h1 : F.var_set ⊆ var_set) :
   ∃ (τ : ValuationAsTotalFunction),
     (∀ (X : String), X ∈ var_set → τ X = σ X) ∧
-    ∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list → eval τ D = true :=
+    (∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list → eval τ D = true) :=
   by
-  sorry
+  induction F generalizing var_set σ
+  case false_ | true_ | var_ X =>
+    apply Exists.intro σ
+    unfold tseitin_aux
+    simp only
+    constructor
+    · intro X a1
+      exact True.intro
+    · intro D a1
+      simp only [List.not_mem_nil] at a1
+  all_goals
+    sorry
