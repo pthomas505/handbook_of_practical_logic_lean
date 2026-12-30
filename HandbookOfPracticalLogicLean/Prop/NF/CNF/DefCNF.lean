@@ -358,3 +358,17 @@ theorem tseitin_aux_sound
       apply h1_right
       left
       exact a1
+
+
+theorem tseitin_aux_complete
+  (σ : ValuationAsTotalFunction)
+  (cs : String)
+  (c : Char)
+  (var_set : Finset String)
+  (F : Formula_)
+  (h1 : F.var_set ⊆ var_set) :
+  ∃ (τ : ValuationAsTotalFunction),
+    (∀ (X : String), X ∈ var_set → τ X = σ X) ∧
+    ∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list → eval τ D = true :=
+  by
+  sorry
