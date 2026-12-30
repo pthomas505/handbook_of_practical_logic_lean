@@ -381,5 +381,23 @@ theorem tseitin_aux_complete
       exact True.intro
     · intro D a1
       simp only [List.not_mem_nil] at a1
+  case not_ phi ih =>
+    unfold Formula_.var_set at h1
+    specialize ih σ var_set h1
+    obtain ⟨τ, ih_left, ih_right⟩ := ih
+
+    unfold tseitin_aux
+    simp only
+    set V := fresh cs c (tseitin_aux cs c var_set phi).var_set
+    simp only [List.mem_cons]
+    simp only [forall_eq_or_imp]
+    apply Exists.intro τ
+    constructor
+    · exact ih_left
+    · constructor
+      · simp only [eval]
+        simp only [b_iff_eq_true]
+        sorry
+      · exact ih_right
   all_goals
     sorry
