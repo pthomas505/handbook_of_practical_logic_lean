@@ -555,6 +555,22 @@ theorem tseitin_aux_complete
           apply Finset.mem_of_subset s1 a2
         case isFalse c1 =>
           apply Eq.refl
+  case and_ phi psi phi_ih psi_ih =>
+    unfold Formula_.var_set at h1
+    simp only [Finset.union_subset_iff] at h1
+    obtain ⟨h1_left, h1_right⟩ := h1
+
+    specialize phi_ih σ var_set h1_left
+    obtain ⟨phi_τ, phi_ih_left, phi_ih_right⟩ := phi_ih
+
+    specialize psi_ih σ var_set h1_right
+    obtain ⟨psi_τ, psi_ih_left, psi_ih_right⟩ := psi_ih
+
+    unfold tseitin_aux
+    simp only
+    simp only [List.mem_cons, List.mem_append]
+    simp only [forall_eq_or_imp]
+    sorry
 
 
 
