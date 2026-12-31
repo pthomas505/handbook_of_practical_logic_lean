@@ -423,7 +423,55 @@ theorem extend_valuation
     (∀ (X : String), X ∈ css → τ X = σ X) ∧
     (∀ (U : Formula_), U ∈ (iff_ (var_ V) F) :: FS → eval τ U = true) :=
   by
-  sorry
+  apply Exists.intro (Function.updateITE σ V (eval σ F))
+  simp only [List.mem_cons]
+  constructor
+  · intro X a1
+    unfold Function.updateITE
+    split
+    case isTrue c1 =>
+      rewrite [c1] at a1
+      contradiction
+    case isFalse c1 =>
+      apply Eq.refl
+  · intro U a1
+    cases a1
+    case inl a1 =>
+      rewrite [a1]
+      simp only [eval]
+      simp only [b_iff_eq_true]
+      simp only [Function.updateITE]
+      split
+      case isTrue c1 =>
+        apply theorem_2_2
+        intro X a2
+        unfold Function.updateITE
+        split
+        case isTrue c2 =>
+          rewrite [c2] at a2
+          simp only [var_occurs_in_formula_iff_mem_formula_var_set] at a2
+          exfalso
+          apply h1
+          apply Finset.mem_of_subset h2 a2
+        case isFalse c2 =>
+          apply Eq.refl
+      case isFalse c1 =>
+        contradiction
+    case inr a1 =>
+      rewrite [← h4 U a1]
+      apply theorem_2_2
+      intro X a2
+      unfold Function.updateITE
+      split
+      case isTrue c1 =>
+        rewrite [c1] at a2
+        simp only [var_occurs_in_formula_iff_mem_formula_var_set] at a2
+        exfalso
+        apply h1
+        specialize h3 U a1
+        apply Finset.mem_of_subset h3 a2
+      case isFalse c1 =>
+        apply Eq.refl
 
 
 theorem tseitin_aux_complete
