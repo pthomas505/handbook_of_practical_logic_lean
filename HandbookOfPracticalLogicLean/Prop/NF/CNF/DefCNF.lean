@@ -502,34 +502,13 @@ theorem tseitin_aux_complete
 
     unfold tseitin_aux
     simp only
-    set V := fresh cs c (tseitin_aux cs c var_set phi).var_set
-    simp only [List.mem_cons]
-    simp only [forall_eq_or_imp]
+    apply extend_valuation
+    · intro contra
+      apply fresh_not_mem cs c (tseitin_aux cs c var_set phi).var_set
+      apply Finset.mem_of_subset (tseitin_aux_var_set cs c var_set phi) contra
+    · sorry
+    · sorry
+    · sorry
 
-    obtain s1 := tseitin_aux_sound τ cs c var_set phi ih_right
-
-    apply Exists.intro τ
-    constructor
-    · intro X a1
-      exact ih_left X a1
-      /-
-      unfold Function.updateITE
-      split
-      case isTrue c1 =>
-        unfold V at c1
-        obtain s1 := fresh_not_mem cs c (tseitin_aux cs c var_set phi).var_set
-        obtain s2 := tseitin_aux_var_set cs c var_set phi
-        rewrite [← c1] at s1
-        exfalso
-        apply s1
-        apply Finset.mem_of_subset s2 a1
-      case isFalse c1 =>
-        apply Eq.refl
-        apply ih_left
-        exact a1
-      -/
-    · constructor
-      · sorry
-      · exact ih_right
   all_goals
     sorry
