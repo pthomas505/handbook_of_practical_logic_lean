@@ -497,14 +497,13 @@ theorem tseitin_aux_complete
       simp only [List.not_mem_nil] at a1
   case not_ phi ih =>
     unfold Formula_.var_set at h1
-    --specialize ih σ var_set h1
-    obtain ⟨τ, ih_left, ih_right⟩ := ih σ var_set h1
+    specialize ih σ var_set h1
+    obtain ⟨τ, ih_left, ih_right⟩ := ih
 
     unfold tseitin_aux
     simp only
     simp only [List.mem_cons]
     simp only [forall_eq_or_imp]
-
     apply Exists.intro (Function.updateITE τ (fresh cs c (tseitin_aux cs c var_set phi).var_set) (eval τ ((tseitin_aux cs c var_set phi).lit.not_)))
     constructor
     · intro X a1
@@ -518,10 +517,8 @@ theorem tseitin_aux_complete
       case isFalse c1 =>
         apply ih_left
         exact a1
-        --apply Eq.refl
     · constructor
-      · --set V := fresh cs c (tseitin_aux cs c var_set phi).var_set
-        simp only [eval]
+      · simp only [eval]
         simp only [b_iff_eq_true]
         simp only [Function.updateITE]
         split
@@ -540,8 +537,6 @@ theorem tseitin_aux_complete
             obtain s2 := tseitin_aux_lit_var_set_subset_var_set cs c var_set phi h1
             apply Finset.mem_of_subset s2 a1
           case isFalse c2 =>
-            rewrite [var_occurs_in_formula_iff_mem_formula_var_set] at a1
-
             apply Eq.refl
         case isFalse c1 =>
           contradiction
