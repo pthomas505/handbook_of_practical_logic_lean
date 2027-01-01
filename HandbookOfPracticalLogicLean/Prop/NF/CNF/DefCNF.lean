@@ -188,7 +188,7 @@ example
 #eval let F := (Formula_| ((p \/ (q /\ ~ r)) /\ (s \/ t))); (tseitin_aux "d" '+' F.var_set F).var_set
 
 
-theorem tseitin_aux_var_set
+theorem var_set_tseitin_aux_var_set
   (cs : String)
   (c : Char)
   (var_set : Finset String)
@@ -324,11 +324,11 @@ theorem tseitin_aux_def_var_set_subset_var_set
       · trans (tseitin_aux cs c var_set phi).var_set
         · apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
           exact h1_left
-        · apply tseitin_aux_var_set
+        · apply var_set_tseitin_aux_var_set
       · apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
         trans var_set
         · exact h1_right
-        · apply tseitin_aux_var_set
+        · apply var_set_tseitin_aux_var_set
     case inr h2 =>
       cases h2
       case inl h2 =>
@@ -337,14 +337,14 @@ theorem tseitin_aux_def_var_set_subset_var_set
           · apply phi_ih
             · exact h1_left
             · exact h2
-          · apply tseitin_aux_var_set
+          · apply var_set_tseitin_aux_var_set
         · apply Finset.subset_insert
       case inr h2 =>
         trans (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
         · apply psi_ih
           · trans var_set
             · exact h1_right
-            · apply tseitin_aux_var_set
+            · apply var_set_tseitin_aux_var_set
           · exact h2
         · apply Finset.subset_insert
 
@@ -528,7 +528,7 @@ theorem tseitin_aux_complete
     unfold tseitin_aux
     simp only
     apply extend_valuation_of_agree σ τ1 var_set (tseitin_aux cs c var_set phi).var_set
-    · apply tseitin_aux_var_set
+    · apply var_set_tseitin_aux_var_set
     · exact ih_left
     · apply fresh_not_mem
     · exact tseitin_aux_lit_var_set_subset_tseitin_aux_var_set cs c var_set phi h1
@@ -550,7 +550,7 @@ theorem tseitin_aux_complete
     obtain ⟨τ1, phi_ih_left, phi_ih_right⟩ := phi_ih
 
     have s1 : var_set ⊆ (tseitin_aux cs c var_set phi).var_set :=
-      tseitin_aux_var_set cs c var_set phi
+      var_set_tseitin_aux_var_set cs c var_set phi
 
     have s2 : psi.var_set ⊆ (tseitin_aux cs c var_set phi).var_set :=
       Finset.Subset.trans h1_right s1
@@ -560,7 +560,7 @@ theorem tseitin_aux_complete
 
     have s3 : (tseitin_aux cs c var_set phi).var_set ⊆
       (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set :=
-      tseitin_aux_var_set cs c (tseitin_aux cs c var_set phi).var_set psi
+      var_set_tseitin_aux_var_set cs c (tseitin_aux cs c var_set phi).var_set psi
 
     unfold tseitin_aux
     simp only
