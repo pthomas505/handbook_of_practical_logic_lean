@@ -202,7 +202,8 @@ theorem add_def_lit_var_set_subset_add_def_var_set
   (var_set : Finset String)
   (def_list : List Formula_)
   (F : Formula_) :
-  (add_def cs c var_set def_list F).lit.var_set ⊆ (add_def cs c var_set def_list F).var_set :=
+  (add_def cs c var_set def_list F).lit.var_set ⊆
+    (add_def cs c var_set def_list F).var_set :=
   by
   unfold add_def
   simp only
@@ -360,31 +361,31 @@ theorem add_def_valuation_def
   (var_set : Finset String)
   (def_list : List Formula_)
   (F : Formula_)
-  (D : Formula_)
   (h1 : F.var_set ⊆ var_set)
-  (h2 : ∀ (U : Formula_), U ∈ def_list → U.var_set ⊆ var_set)
-  (h3 : ∀ (U : Formula_), U ∈ def_list → eval τ U = true)
-  (h4 : D ∈ (add_def cs c var_set def_list F).def_list) :
-  eval (add_def_valuation τ cs c var_set F) D = true :=
+  (h2 : ∀ (D : Formula_), D ∈ def_list → D.var_set ⊆ var_set)
+  (h3 : ∀ (D : Formula_), D ∈ def_list → eval τ D = true) :
+  ∀ (D : Formula_), D ∈ (add_def cs c var_set def_list F).def_list →
+    eval (add_def_valuation τ cs c var_set F) D = true :=
   by
-  unfold add_def at h4
-  simp only at h4
-  simp only [List.mem_cons] at h4
+  intro D a1
+  unfold add_def at a1
+  simp only at a1
+  simp only [List.mem_cons] at a1
 
   unfold add_def_valuation
-  cases h4
-  case inl h4 =>
-    rewrite [h4]
+  cases a1
+  case inl a1 =>
+    rewrite [a1]
     apply eval_updateITE_iff
     intro contra
     apply fresh_not_mem cs c var_set
     exact h1 contra
-  case inr h4 =>
+  case inr a1 =>
     rewrite [eval_updateITE_not_mem]
-    · exact h3 D h4
+    · exact h3 D a1
     · intro contra
       apply fresh_not_mem cs c var_set
-      exact h2 D h4 contra
+      exact h2 D a1 contra
 
 
 theorem var_set_subset_tseitin_aux_var_set
@@ -398,14 +399,23 @@ theorem var_set_subset_tseitin_aux_var_set
   case false_ | true_ | var_ X =>
     apply Finset.Subset.refl
   case not_ phi ih =>
-    exact Finset.Subset.trans (ih var_set) (var_set_subset_add_def_var_set _ _ _ _ _)
+    unfold tseitin_aux
+    simp only
+    trans (tseitin_aux cs c var_set phi).var_set
+    · apply ih
+    · apply var_set_subset_add_def_var_set
   case
       and_ phi psi phi_ih psi_ih
     | or_ phi psi phi_ih psi_ih
     | imp_ phi psi phi_ih psi_ih
     | iff_ phi psi phi_ih psi_ih =>
-    exact Finset.Subset.trans (Finset.Subset.trans (phi_ih var_set) (psi_ih _))
-      (var_set_subset_add_def_var_set _ _ _ _ _)
+    unfold tseitin_aux
+    simp only
+    trans (tseitin_aux cs c var_set phi).var_set
+    · apply phi_ih
+    · trans (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
+      · apply psi_ih
+      · apply var_set_subset_add_def_var_set
 
 
 theorem append_var_set_subset
