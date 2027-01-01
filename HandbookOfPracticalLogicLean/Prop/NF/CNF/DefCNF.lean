@@ -478,7 +478,8 @@ theorem tseitin_aux_lit_union_lit_subset_tseitin_aux_var_set
   by
   apply Finset.union_subset
   · trans (tseitin_aux cs c var_set phi).var_set
-    · exact tseitin_aux_lit_var_set_subset_tseitin_aux_var_set cs c var_set phi h1
+    · apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
+      exact h1
     · apply var_set_subset_tseitin_aux_var_set
   · apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
     trans var_set
