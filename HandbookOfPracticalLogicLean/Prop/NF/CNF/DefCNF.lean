@@ -263,39 +263,39 @@ theorem tseitin_aux_def_var_set_subset_var_set
   (c : Char)
   (var_set : Finset String)
   (F : Formula_)
-  (h1 : F.var_set ⊆ var_set) :
-  ∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list →
-    D.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
+  (D : Formula_)
+  (h1 : F.var_set ⊆ var_set)
+  (h2 : D ∈ (tseitin_aux cs c var_set F).def_list) :
+  D.var_set ⊆ (tseitin_aux cs c var_set F).var_set :=
   by
-  intro D a1
   induction F generalizing var_set
   case false_ | true_ | var_ X =>
-    unfold tseitin_aux at a1
-    simp only at a1
-    simp only [List.not_mem_nil] at a1
+    unfold tseitin_aux at h2
+    simp only at h2
+    simp only [List.not_mem_nil] at h2
   case not_ phi ih =>
     unfold Formula_.var_set at h1
 
-    unfold tseitin_aux at a1
-    simp only at a1
-    simp only [List.mem_cons] at a1
+    unfold tseitin_aux at h2
+    simp only at h2
+    simp only [List.mem_cons] at h2
 
     unfold tseitin_aux
     simp only
     set X := fresh cs c (tseitin_aux cs c var_set phi).var_set
-    cases a1
-    case inl a1 =>
-      rewrite [a1]
+    cases h2
+    case inl h2 =>
+      rewrite [h2]
       simp only [Formula_.var_set]
       simp only [Finset.singleton_union]
       apply Finset.insert_subset_insert
       apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
       exact h1
-    case inr a1 =>
+    case inr h2 =>
       trans (tseitin_aux cs c var_set phi).var_set
       · apply ih
         · exact h1
-        · exact a1
+        · exact h2
       · apply Finset.subset_insert
   case
       and_ phi psi phi_ih psi_ih
@@ -306,16 +306,16 @@ theorem tseitin_aux_def_var_set_subset_var_set
     simp only [Finset.union_subset_iff] at h1
     obtain ⟨h1_left, h1_right⟩ := h1
 
-    unfold tseitin_aux at a1
-    simp only at a1
-    simp only [List.mem_cons, List.mem_append] at a1
+    unfold tseitin_aux at h2
+    simp only at h2
+    simp only [List.mem_cons, List.mem_append] at h2
 
     unfold tseitin_aux
     simp only
     set X := fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
-    cases a1
-    case inl a1 =>
-      rewrite [a1]
+    cases h2
+    case inl h2 =>
+      rewrite [h2]
       simp only [Formula_.var_set]
       simp only [Finset.singleton_union]
       apply Finset.insert_subset_insert
@@ -329,23 +329,23 @@ theorem tseitin_aux_def_var_set_subset_var_set
         trans var_set
         · exact h1_right
         · apply tseitin_aux_var_set
-    case inr a1 =>
-      cases a1
-      case inl a1 =>
+    case inr h2 =>
+      cases h2
+      case inl h2 =>
         trans (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
         · trans (tseitin_aux cs c var_set phi).var_set
           · apply phi_ih
             · exact h1_left
-            · exact a1
+            · exact h2
           · apply tseitin_aux_var_set
         · apply Finset.subset_insert
-      case inr a1 =>
+      case inr h2 =>
         trans (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
         · apply psi_ih
           · trans var_set
             · exact h1_right
             · apply tseitin_aux_var_set
-          · exact a1
+          · exact h2
         · apply Finset.subset_insert
 
 
@@ -532,7 +532,10 @@ theorem tseitin_aux_complete
     · exact ih_left
     · apply fresh_not_mem
     · exact tseitin_aux_lit_var_set_subset_tseitin_aux_var_set cs c var_set phi h1
-    · exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi h1
+    · intro D a1
+      apply tseitin_aux_def_var_set_subset_var_set
+      · exact h1
+      · exact a1
     · exact ih_right
   case
       and_ phi psi phi_ih psi_ih
@@ -580,10 +583,10 @@ theorem tseitin_aux_complete
       cases a1
       case inl a1 =>
         trans (tseitin_aux cs c var_set phi).var_set
-        · exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi h1_left U a1
+        · exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi U h1_left a1
         · exact s3
       case inr a1 =>
-        exact tseitin_aux_def_var_set_subset_var_set cs c _ psi s2 U a1
+        exact tseitin_aux_def_var_set_subset_var_set cs c _ psi U s2 a1
     · intro U a1
       simp only [List.mem_append] at a1
       cases a1
@@ -593,6 +596,6 @@ theorem tseitin_aux_complete
         intro X a2
         rewrite [var_occurs_in_formula_iff_mem_formula_var_set] at a2
         apply psi_ih_left
-        exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi h1_left U a1 a2
+        exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi U h1_left a1 a2
       case inr a1 =>
         exact psi_ih_right U a1
