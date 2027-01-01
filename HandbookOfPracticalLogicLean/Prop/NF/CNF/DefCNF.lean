@@ -238,7 +238,8 @@ theorem add_def_def_var_set_subset_add_def_var_set
     exact h1
   case inr a1 =>
     trans var_set
-    · exact h2 D a1
+    · apply h2
+      exact a1
     · apply Finset.subset_insert
 
 
@@ -279,25 +280,6 @@ theorem add_def_sound
   exact h1_left
 
 
-theorem updateITE_not_mem
-  (σ : ValuationAsTotalFunction)
-  (css : Finset String)
-  (V : String)
-  (b : Bool)
-  (X : String)
-  (h1 : V ∉ css)
-  (h2 : X ∈ css) :
-  Function.updateITE σ V b X = σ X :=
-  by
-  unfold Function.updateITE
-  split
-  case isTrue c1 =>
-    rewrite [c1] at h2
-    contradiction
-  case isFalse c1 =>
-    apply Eq.refl
-
-
 theorem eval_updateITE_not_mem
   (σ : ValuationAsTotalFunction)
   (V : String)
@@ -309,7 +291,13 @@ theorem eval_updateITE_not_mem
   apply theorem_2_2
   intro X a1
   rewrite [var_occurs_in_formula_iff_mem_formula_var_set] at a1
-  exact updateITE_not_mem σ F.var_set V b X h1 a1
+  unfold Function.updateITE
+  split
+  case isTrue c1 =>
+    rewrite [c1] at a1
+    contradiction
+  case isFalse c1 =>
+    apply Eq.refl
 
 
 theorem eval_updateITE_iff
@@ -321,11 +309,12 @@ theorem eval_updateITE_iff
   by
   simp only [eval]
   simp only [b_iff_eq_true]
-  rewrite [eval_updateITE_not_mem σ V (eval σ F) F h1]
-  unfold Function.updateITE
+  simp only [Function.updateITE]
   split
   case isTrue c1 =>
-    apply Eq.refl
+    rewrite [eval_updateITE_not_mem]
+    · apply Eq.refl
+    · exact h1
   case isFalse c1 =>
     contradiction
 
@@ -354,9 +343,14 @@ theorem add_def_valuation_agree
   add_def_valuation τ cs c var_set F X = τ X :=
   by
   unfold add_def_valuation
-  apply updateITE_not_mem τ var_set
-  · apply fresh_not_mem
-  · exact h1
+  unfold Function.updateITE
+  split
+  case isTrue c1 =>
+    rewrite [c1] at h1
+    exfalso
+    exact fresh_not_mem cs c var_set h1
+  case isFalse c1 =>
+    apply Eq.refl
 
 
 theorem add_def_valuation_def
