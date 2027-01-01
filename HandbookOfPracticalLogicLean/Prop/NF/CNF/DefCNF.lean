@@ -242,7 +242,6 @@ theorem tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
     unfold tseitin_aux
     simp only
     unfold Formula_.var_set
-    set X := (fresh cs c (tseitin_aux cs c var_set phi).var_set)
     simp only [Finset.singleton_subset_iff]
     apply Finset.mem_insert_self
   case
@@ -253,7 +252,6 @@ theorem tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
     unfold tseitin_aux
     simp only
     unfold Formula_.var_set
-    set X := fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
     simp only [Finset.singleton_subset_iff]
     apply Finset.mem_insert_self
 
