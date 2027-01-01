@@ -593,3 +593,36 @@ theorem tseitin_aux_complete
         exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi U h1_left a1 a2
       case inr a1 =>
         exact psi_ih_right U a1
+
+
+theorem tseitin_are_equisatisfiable
+  (cs : String)
+  (c : Char)
+  (F : Formula_) :
+  are_equisatisfiable F (tseitin cs c F) :=
+  by
+  unfold are_equisatisfiable
+  unfold is_satisfiable
+  unfold satisfies
+  unfold tseitin
+  simp only [eval_list_conj_eq_true_iff_forall_eval_eq_true]
+  simp only [List.mem_cons]
+  simp only [forall_eq_or_imp]
+  constructor
+  · intro a1
+    obtain ⟨σ, a1⟩ := a1
+    obtain ⟨τ, a2, a3⟩ := tseitin_aux_complete σ cs c F.var_set F (Finset.Subset.refl F.var_set)
+    apply Exists.intro τ
+    constructor
+    · rewrite [tseitin_aux_sound τ cs c F.var_set F a3]
+      rewrite [← a1]
+      apply theorem_2_2
+      intro X a4
+      rewrite [var_occurs_in_formula_iff_mem_formula_var_set] at a4
+      exact a2 X a4
+    · exact a3
+  · intro a1
+    obtain ⟨σ, ⟨a1_left, a1_right⟩⟩ := a1
+    apply Exists.intro σ
+    rewrite [← tseitin_aux_sound σ cs c F.var_set F a1_right]
+    exact a1_left
