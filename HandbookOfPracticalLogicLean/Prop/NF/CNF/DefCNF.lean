@@ -498,6 +498,136 @@ theorem tseitin_aux_complete
   case not_ phi ih =>
     unfold Formula_.var_set at h1
     specialize ih σ var_set h1
+    obtain ⟨τ1, ih_left, ih_right⟩ := ih
+
+    unfold tseitin_aux
+    simp only
+
+    -- the valuation is `Function.updateITE τ1 V (eval τ1 (not_ lit))`
+    obtain ⟨τ, a2, a3⟩ := extend_valuation τ1
+      (tseitin_aux cs c var_set phi).var_set
+      (fresh cs c (tseitin_aux cs c var_set phi).var_set)
+      (not_ (tseitin_aux cs c var_set phi).lit)
+      (tseitin_aux cs c var_set phi).def_list
+      (fresh_not_mem cs c _)
+      (tseitin_aux_lit_var_set_subset_var_set cs c var_set phi h1)
+      (tseitin_aux_def_var_set_subset_var_set cs c var_set phi h1)
+      ih_right
+    apply Exists.intro τ
+    constructor
+    · intro X b1
+      rewrite [a2 X (tseitin_aux_var_set cs c var_set phi b1)]
+      exact ih_left X b1
+    · exact a3
+  case
+      and_ phi psi phi_ih psi_ih
+    | or_ phi psi phi_ih psi_ih
+    | imp_ phi psi phi_ih psi_ih
+    | iff_ phi psi phi_ih psi_ih =>
+    unfold Formula_.var_set at h1
+    simp only [Finset.union_subset_iff] at h1
+    obtain ⟨h1_left, h1_right⟩ := h1
+
+    specialize phi_ih σ var_set h1_left
+    obtain ⟨τ1, phi_ih_left, phi_ih_right⟩ := phi_ih
+
+    have s1 : psi.var_set ⊆ (tseitin_aux cs c var_set phi).var_set :=
+      by
+      trans var_set
+      · exact h1_right
+      · apply tseitin_aux_var_set
+
+    specialize psi_ih τ1 (tseitin_aux cs c var_set phi).var_set s1
+    obtain ⟨τ2, psi_ih_left, psi_ih_right⟩ := psi_ih
+
+    unfold tseitin_aux
+    simp only
+
+    -- `G` is the right hand side of the new definition
+    have s2 : ∀ (G : Formula_),
+      G.var_set ⊆ (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set →
+      ∃ (τ : ValuationAsTotalFunction),
+        (∀ (X : String), X ∈ var_set → τ X = σ X) ∧
+        (∀ (D : Formula_), D ∈ iff_ (var_ (fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set)) G ::
+          ((tseitin_aux cs c var_set phi).def_list ++ (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).def_list) →
+            eval τ D = true) :=
+      by
+      intro G a1
+      -- the valuation is `Function.updateITE τ2 V (eval τ2 G)`
+      obtain ⟨τ, a2, a3⟩ := extend_valuation τ2
+        (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
+        (fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set)
+        G
+        ((tseitin_aux cs c var_set phi).def_list ++ (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).def_list)
+        (fresh_not_mem cs c _)
+        a1
+        (by
+          intro U b1
+          simp only [List.mem_append] at b1
+          cases b1
+          case inl b1 =>
+            trans (tseitin_aux cs c var_set phi).var_set
+            · exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi h1_left U b1
+            · apply tseitin_aux_var_set
+          case inr b1 =>
+            exact tseitin_aux_def_var_set_subset_var_set cs c _ psi s1 U b1)
+        (by
+          intro U b1
+          simp only [List.mem_append] at b1
+          cases b1
+          case inl b1 =>
+            rewrite [← phi_ih_right U b1]
+            apply theorem_2_2
+            intro X b2
+            rewrite [var_occurs_in_formula_iff_mem_formula_var_set] at b2
+            apply psi_ih_left
+            exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi h1_left U b1 b2
+          case inr b1 =>
+            exact psi_ih_right U b1)
+      apply Exists.intro τ
+      constructor
+      · intro X b1
+        have s3 : X ∈ (tseitin_aux cs c var_set phi).var_set :=
+          tseitin_aux_var_set cs c var_set phi b1
+        rewrite [a2 X (tseitin_aux_var_set cs c _ psi s3)]
+        rewrite [psi_ih_left X s3]
+        exact phi_ih_left X b1
+      · exact a3
+
+    apply s2
+    simp only [Formula_.var_set]
+    simp only [Finset.union_subset_iff]
+    constructor
+    · trans (tseitin_aux cs c var_set phi).var_set
+      · exact tseitin_aux_lit_var_set_subset_var_set cs c var_set phi h1_left
+      · apply tseitin_aux_var_set
+    · exact tseitin_aux_lit_var_set_subset_var_set cs c _ psi s1
+
+
+example
+  (σ : ValuationAsTotalFunction)
+  (cs : String)
+  (c : Char)
+  (var_set : Finset String)
+  (F : Formula_)
+  (h1 : F.var_set ⊆ var_set) :
+  ∃ (τ : ValuationAsTotalFunction),
+    (∀ (X : String), X ∈ var_set → τ X = σ X) ∧
+    (∀ (D : Formula_), D ∈ (tseitin_aux cs c var_set F).def_list → eval τ D = true) :=
+  by
+  induction F generalizing var_set σ
+  case false_ | true_ | var_ X =>
+    apply Exists.intro σ
+    unfold tseitin_aux
+    simp only
+    constructor
+    · intro X a1
+      exact True.intro
+    · intro D a1
+      simp only [List.not_mem_nil] at a1
+  case not_ phi ih =>
+    unfold Formula_.var_set at h1
+    specialize ih σ var_set h1
     obtain ⟨τ, ih_left, ih_right⟩ := ih
 
     unfold tseitin_aux
