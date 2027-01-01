@@ -220,7 +220,7 @@ theorem tseitin_aux_var_set
     · apply Finset.subset_insert
 
 
-theorem tseitin_aux_lit_var_set_subset_var_set
+theorem tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
   (cs : String)
   (c : Char)
   (var_set : Finset String)
@@ -289,7 +289,7 @@ theorem tseitin_aux_def_var_set_subset_var_set
       simp only [Formula_.var_set]
       simp only [Finset.singleton_union]
       apply Finset.insert_subset_insert
-      apply tseitin_aux_lit_var_set_subset_var_set
+      apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
       exact h1
     case inr a1 =>
       trans (tseitin_aux cs c var_set phi).var_set
@@ -322,10 +322,10 @@ theorem tseitin_aux_def_var_set_subset_var_set
       simp only [Finset.union_subset_iff]
       constructor
       · trans (tseitin_aux cs c var_set phi).var_set
-        · apply tseitin_aux_lit_var_set_subset_var_set
+        · apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
           exact h1_left
         · apply tseitin_aux_var_set
-      · apply tseitin_aux_lit_var_set_subset_var_set
+      · apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
         trans var_set
         · exact h1_right
         · apply tseitin_aux_var_set
@@ -531,7 +531,7 @@ theorem tseitin_aux_complete
     · apply tseitin_aux_var_set
     · exact ih_left
     · apply fresh_not_mem
-    · exact tseitin_aux_lit_var_set_subset_var_set cs c var_set phi h1
+    · exact tseitin_aux_lit_var_set_subset_tseitin_aux_var_set cs c var_set phi h1
     · exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi h1
     · exact ih_right
   case
@@ -572,9 +572,9 @@ theorem tseitin_aux_complete
       simp only [Finset.union_subset_iff]
       constructor
       · trans (tseitin_aux cs c var_set phi).var_set
-        · exact tseitin_aux_lit_var_set_subset_var_set cs c var_set phi h1_left
+        · exact tseitin_aux_lit_var_set_subset_tseitin_aux_var_set cs c var_set phi h1_left
         · exact s3
-      · exact tseitin_aux_lit_var_set_subset_var_set cs c _ psi s2
+      · exact tseitin_aux_lit_var_set_subset_tseitin_aux_var_set cs c _ psi s2
     · intro U a1
       simp only [List.mem_append] at a1
       cases a1
