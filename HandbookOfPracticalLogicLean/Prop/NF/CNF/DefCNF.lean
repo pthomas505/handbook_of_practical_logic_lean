@@ -280,7 +280,6 @@ theorem tseitin_aux_def_var_set_subset_var_set
 
     unfold tseitin_aux
     simp only
-    set X := fresh cs c (tseitin_aux cs c var_set phi).var_set
     cases h2
     case inl h2 =>
       rewrite [h2]
@@ -310,7 +309,6 @@ theorem tseitin_aux_def_var_set_subset_var_set
 
     unfold tseitin_aux
     simp only
-    set X := fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
     cases h2
     case inl h2 =>
       rewrite [h2]
@@ -372,7 +370,6 @@ theorem tseitin_aux_sound
 
     unfold tseitin_aux
     simp only
-    set X := fresh cs c (tseitin_aux cs c var_set phi).var_set
     specialize ih var_set h1_right
     unfold eval
     rewrite [← ih]
@@ -392,7 +389,6 @@ theorem tseitin_aux_sound
 
     unfold tseitin_aux
     simp only
-    set X := fresh cs c (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set
     unfold eval
     rewrite [← phi_ih var_set]
     · rewrite [← psi_ih ((tseitin_aux cs c var_set phi).var_set)]
