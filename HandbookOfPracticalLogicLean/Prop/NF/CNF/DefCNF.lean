@@ -431,9 +431,13 @@ theorem append_var_set_subset
   simp only [List.mem_append] at h4
   cases h4
   case inl h4 =>
-    exact Finset.Subset.trans (h2 U h4) h1
+    trans css
+    · apply h2
+      exact h4
+    · exact h1
   case inr h4 =>
-    exact h3 U h4
+    apply h3
+    exact h4
 
 
 theorem tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
