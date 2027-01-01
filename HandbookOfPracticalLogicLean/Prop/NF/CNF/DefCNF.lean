@@ -595,7 +595,7 @@ theorem tseitin_aux_complete
         exact psi_ih_right U a1
 
 
-theorem tseitin_are_equisatisfiable
+theorem tseitin_equisatisfiable
   (cs : String)
   (c : Char)
   (F : Formula_) :
