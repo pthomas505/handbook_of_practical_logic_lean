@@ -217,28 +217,28 @@ theorem add_def_def_var_set_subset_add_def_var_set
   (var_set : Finset String)
   (def_list : List Formula_)
   (F : Formula_)
-  (D : Formula_)
   (h1 : F.var_set ⊆ var_set)
-  (h2 : ∀ (U : Formula_), U ∈ def_list → U.var_set ⊆ var_set)
-  (h3 : D ∈ (add_def cs c var_set def_list F).def_list) :
-  D.var_set ⊆ (add_def cs c var_set def_list F).var_set :=
+  (h2 : ∀ (D : Formula_), D ∈ def_list → D.var_set ⊆ var_set) :
+  ∀ (D : Formula_), D ∈ (add_def cs c var_set def_list F).def_list →
+    D.var_set ⊆ (add_def cs c var_set def_list F).var_set :=
   by
-  unfold add_def at h3
-  simp only at h3
-  simp only [List.mem_cons] at h3
+  intro D a1
+  unfold add_def at a1
+  simp only at a1
+  simp only [List.mem_cons] at a1
 
   unfold add_def
   simp only
-  cases h3
-  case inl h3 =>
-    rewrite [h3]
+  cases a1
+  case inl a1 =>
+    rewrite [a1]
     simp only [Formula_.var_set]
     simp only [Finset.singleton_union]
     apply Finset.insert_subset_insert
     exact h1
-  case inr h3 =>
+  case inr a1 =>
     trans var_set
-    · exact h2 D h3
+    · exact h2 D a1
     · apply Finset.subset_insert
 
 
