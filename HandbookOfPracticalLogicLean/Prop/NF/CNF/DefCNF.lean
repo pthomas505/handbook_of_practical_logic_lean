@@ -507,7 +507,8 @@ theorem tseitin_aux_def_var_set_subset_var_set
     unfold tseitin_aux at h2
     unfold tseitin_aux
     apply add_def_def_var_set_subset_add_def_var_set
-    · exact tseitin_aux_lit_var_set_subset_tseitin_aux_var_set cs c var_set phi h1
+    · apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
+      exact h1
     · intro U a1
       exact ih var_set U h1 a1
     · exact h2
@@ -523,17 +524,23 @@ theorem tseitin_aux_def_var_set_subset_var_set
     unfold tseitin_aux at h2
     unfold tseitin_aux
     apply add_def_def_var_set_subset_add_def_var_set
-    · exact tseitin_aux_lit_union_lit_subset_tseitin_aux_var_set cs c var_set phi psi h1_left h1_right
+    · apply tseitin_aux_lit_union_lit_subset_tseitin_aux_var_set
+      · exact h1_left
+      · exact h1_right
     · intro U a1
-      apply append_var_set_subset (tseitin_aux cs c var_set phi).var_set _ _ _ U _ _ _ a1
+      apply append_var_set_subset (tseitin_aux cs c var_set phi).var_set (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).var_set (tseitin_aux cs c var_set phi).def_list (tseitin_aux cs c (tseitin_aux cs c var_set phi).var_set psi).def_list U
       · apply var_set_subset_tseitin_aux_var_set
       · intro V a2
-        exact phi_ih var_set V h1_left a2
+        apply phi_ih
+        · exact h1_left
+        · exact a2
       · intro V a2
-        apply psi_ih _ V _ a2
-        trans var_set
-        · exact h1_right
-        · apply var_set_subset_tseitin_aux_var_set
+        apply psi_ih
+        · trans var_set
+          · exact h1_right
+          · apply var_set_subset_tseitin_aux_var_set
+        · exact a2
+      · exact a1
     · exact h2
 
 
@@ -552,41 +559,47 @@ theorem tseitin_aux_sound
     simp only
   case not_ phi ih =>
     unfold tseitin_aux at h1
+    simp only at h1
+
     unfold tseitin_aux
     simp only
-    rewrite [add_def_sound _ _ _ _ _ _ h1]
-    unfold eval
-    rewrite [ih var_set]
-    · apply Eq.refl
-    · intro D a1
-      apply h1
-      apply mem_def_list_imp_mem_add_def_def_list
-      exact a1
+    rewrite [add_def_sound]
+    · unfold eval
+      rewrite [ih var_set]
+      · apply Eq.refl
+      · intro D a1
+        apply h1
+        apply mem_def_list_imp_mem_add_def_def_list
+        exact a1
+    · exact h1
   case
       and_ phi psi phi_ih psi_ih
     | or_ phi psi phi_ih psi_ih
     | imp_ phi psi phi_ih psi_ih
     | iff_ phi psi phi_ih psi_ih =>
     unfold tseitin_aux at h1
+    simp only at h1
+
     unfold tseitin_aux
     simp only
-    rewrite [add_def_sound _ _ _ _ _ _ h1]
-    unfold eval
-    rewrite [phi_ih var_set]
-    · rewrite [psi_ih (tseitin_aux cs c var_set phi).var_set]
-      · apply Eq.refl
+    rewrite [add_def_sound]
+    · unfold eval
+      rewrite [phi_ih var_set]
+      · rewrite [psi_ih (tseitin_aux cs c var_set phi).var_set]
+        · apply Eq.refl
+        · intro D a1
+          apply h1
+          apply mem_def_list_imp_mem_add_def_def_list
+          simp only [List.mem_append]
+          right
+          exact a1
       · intro D a1
         apply h1
         apply mem_def_list_imp_mem_add_def_def_list
         simp only [List.mem_append]
-        right
+        left
         exact a1
-    · intro D a1
-      apply h1
-      apply mem_def_list_imp_mem_add_def_def_list
-      simp only [List.mem_append]
-      left
-      exact a1
+    · exact h1
 
 
 theorem eval_eq_true_of_agree
@@ -602,7 +615,8 @@ theorem eval_eq_true_of_agree
   apply theorem_2_2
   intro X a1
   rewrite [var_occurs_in_formula_iff_mem_formula_var_set] at a1
-  exact h1 X (h2 a1)
+  apply h1
+  exact Finset.mem_of_subset h2 a1
 
 
 /--
@@ -661,34 +675,38 @@ theorem tseitin_valuation_agree
   (σ : ValuationAsTotalFunction)
   (var_set : Finset String)
   (F : Formula_)
-  (X : String)
-  (h1 : X ∈ var_set) :
-  tseitin_valuation cs c σ var_set F X = σ X :=
+  (V : String)
+  (h1 : V ∈ var_set) :
+  tseitin_valuation cs c σ var_set F V = σ V :=
   by
   induction F generalizing var_set σ
-  case false_ | true_ | var_ Y =>
+  case false_ | true_ | var_ X =>
     unfold tseitin_valuation
     apply Eq.refl
   case not_ phi ih =>
     unfold tseitin_valuation
     simp only
     rewrite [add_def_valuation_agree]
-    · exact ih σ var_set h1
-    · exact var_set_subset_tseitin_aux_var_set cs c var_set phi h1
+    · apply ih
+      exact h1
+    · apply var_set_subset_tseitin_aux_var_set
+      exact h1
   case
       and_ phi psi phi_ih psi_ih
     | or_ phi psi phi_ih psi_ih
     | imp_ phi psi phi_ih psi_ih
     | iff_ phi psi phi_ih psi_ih =>
-    have s1 : X ∈ (tseitin_aux cs c var_set phi).var_set :=
-      var_set_subset_tseitin_aux_var_set cs c var_set phi h1
-
     unfold tseitin_valuation
     simp only
     rewrite [add_def_valuation_agree]
-    · rewrite [psi_ih _ _ s1]
-      exact phi_ih σ var_set h1
-    · exact var_set_subset_tseitin_aux_var_set cs c _ psi s1
+    · rewrite [psi_ih]
+      · apply phi_ih
+        exact h1
+      · apply var_set_subset_tseitin_aux_var_set
+        exact h1
+    · apply var_set_subset_tseitin_aux_var_set
+      apply var_set_subset_tseitin_aux_var_set
+      exact h1
 
 
 theorem tseitin_valuation_def
@@ -709,15 +727,26 @@ theorem tseitin_valuation_def
     simp only [List.not_mem_nil] at h2
   case not_ phi ih =>
     unfold Formula_.var_set at h1
+
     unfold tseitin_aux at h2
+    simp only at h2
+
     unfold tseitin_valuation
     simp only
-    apply add_def_valuation_def _ _ _ _ _ _ _ _ _ _ h2
-    · exact tseitin_aux_lit_var_set_subset_tseitin_aux_var_set cs c var_set phi h1
+    apply add_def_valuation_def (tseitin_valuation cs c σ var_set phi) cs c
+        (tseitin_aux cs c var_set phi).var_set (tseitin_aux cs c var_set phi).def_list
+        (tseitin_aux cs c var_set phi).lit.not_
+    · apply tseitin_aux_lit_var_set_subset_tseitin_aux_var_set
+      exact h1
     · intro U a1
-      exact tseitin_aux_def_var_set_subset_var_set cs c var_set phi U h1 a1
+      apply tseitin_aux_def_var_set_subset_var_set
+      · exact h1
+      · exact a1
     · intro U a1
-      exact ih σ var_set U h1 a1
+      apply ih
+      · exact h1
+      · exact a1
+    · exact h2
   case
       and_ phi psi phi_ih psi_ih
     | or_ phi psi phi_ih psi_ih
